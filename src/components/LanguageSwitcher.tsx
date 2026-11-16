@@ -12,24 +12,21 @@ export function LanguageSwitcher({ locales, current, label }: { locales: Locale[
   const parts = pathname.split('/')
   return (
     <nav aria-label={label}>
-      <ul className="flex gap-2 text-sm">
-        {locales.map((locale) => {
-          const href = [...parts.slice(0, 2), locale, ...parts.slice(3)].join('/')
-          return (
-            <li key={locale}>
-              <Link
-                href={href}
-                hrefLang={locale}
-                lang={locale}
-                aria-current={locale === current ? 'true' : undefined}
-                className={locale === current ? 'font-bold underline' : 'hover:underline'}
-                title={LOCALE_LABELS[locale]}
-              >
-                {locale.toUpperCase()}
-              </Link>
-            </li>
-          )
-        })}
+      <ul className="flex items-center gap-1">
+        {locales.map((locale) => (
+          <li key={locale}>
+            <Link
+              href={[...parts.slice(0, 2), locale, ...parts.slice(3)].join('/')}
+              hrefLang={locale}
+              lang={locale}
+              aria-current={locale === current ? 'true' : undefined}
+              title={LOCALE_LABELS[locale]}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[0.8125rem] font-semibold tracking-wider text-ink-soft uppercase transition hover:text-ink aria-[current=true]:bg-ink aria-[current=true]:text-paper"
+            >
+              {locale}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   )

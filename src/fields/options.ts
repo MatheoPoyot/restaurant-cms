@@ -35,11 +35,12 @@ export const DIETS = [
   { label: 'Épicé', value: 'spicy' },
 ] as const
 
-// Fonts are bundled at build time with next/font: no request to Google at runtime.
+// Heading fonts, bundled at build time with next/font: no request to Google at runtime.
 export const FONTS = [
-  { label: 'Playfair Display (élégant)', value: 'playfair' },
-  { label: 'Lora (classique)', value: 'lora' },
-  { label: 'Inter (moderne)', value: 'inter' },
-  { label: 'Poppins (convivial)', value: 'poppins' },
+  { label: 'Playfair Display (classique, élégant)', value: 'playfair' },
+  { label: 'Fraunces (chaleureux, gourmand)', value: 'fraunces' },
+  { label: 'Cormorant (raffiné, gastronomique)', value: 'cormorant' },
+  { label: 'DM Serif Display (bistrot, affirmé)', value: 'dm-serif' },
+  { label: 'Bricolage Grotesque (moderne, street food)', value: 'bricolage' },
 ] as const
 export type FontKey = (typeof FONTS)[number]['value']

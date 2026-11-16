@@ -208,12 +208,13 @@ export interface User {
 export interface RestaurantSetting {
   id: number;
   tenant?: (number | null) | Tenant;
+  cuisine?: string | null;
   tagline?: string | null;
   about?: string | null;
   logo?: (number | null) | Media;
   cover?: (number | null) | Media;
   primaryColor?: string | null;
-  font?: ('playfair' | 'lora' | 'inter' | 'poppins') | null;
+  font?: ('playfair' | 'fraunces' | 'cormorant' | 'dm-serif' | 'bricolage') | null;
   gallery?: (number | Media)[] | null;
   address?: string | null;
   phone?: string | null;
@@ -769,6 +770,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface RestaurantSettingsSelect<T extends boolean = true> {
   tenant?: T;
+  cuisine?: T;
   tagline?: T;
   about?: T;
   logo?: T;

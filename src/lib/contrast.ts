@@ -17,3 +17,22 @@ export const contrastRatio = (a: string, b: string): number => {
 /** Black or white, whichever reads better on `background` (#RRGGBB). */
 export const readableTextColor = (background: string): '#000000' | '#ffffff' =>
   contrastRatio(background, '#000000') >= contrastRatio(background, '#ffffff') ? '#000000' : '#ffffff'
+
+const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0')
+
+/** Linear blend of two #RRGGBB colors (`amount` 0 → a, 1 → b). */
+export const mix = (a: string, b: string, amount: number): string => {
+  const pa = Number.parseInt(a.slice(1), 16)
+  const pb = Number.parseInt(b.slice(1), 16)
+  return `#${[16, 8, 0].map((shift) => toHex(((pa >> shift) & 255) * (1 - amount) + ((pb >> shift) & 255) * amount)).join('')}`
+}
+
+/**
+ * The brand color as text on `background`: darkened just enough to reach WCAG AA (4.5:1),
+ * whatever color the restaurant picked.
+ */
+export const brandInk = (brand: string, background: string): string => {
+  let color = brand
+  for (let step = 1; contrastRatio(color, background) < 4.5 && step <= 10; step++) color = mix(brand, '#000000', step / 10)
+  return color
+}

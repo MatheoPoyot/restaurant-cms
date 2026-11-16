@@ -3,8 +3,11 @@ import { getPayload, type Payload } from 'payload'
 import { cache } from 'react'
 
 import { isLocale, type Locale } from '@/i18n/locales'
-import { getMessages, type Messages } from '@/i18n/messages'
+import { format, getMessages, type Messages } from '@/i18n/messages'
+import { weekdayName } from '@/lib/format'
+import { openingStatus } from '@/lib/hours'
 import type { Media, Page, RestaurantSetting, Tenant } from '@/payload-types'
+import { addDays, dayInZone, weekdayOf } from '@/reservations/slots'
 
 export type Site = {
   payload: Payload
@@ -63,3 +66,46 @@ export const getSite = cache(async (slug: string, locale: string): Promise<Site 
 export const asMedia = (value: number | Media | null | undefined): Media | undefined =>
   value && typeof value === 'object' ? value : undefined
 
+
+export type NavLink = { href: string; label: string }
+
+/** Main navigation of a restaurant site, in display order. */
+export const navLinks = ({ t, base, settings, navPages }: Site): NavLink[] => [
+  { href: base, label: t.nav.home },
+  { href: `${base}/menu`, label: t.nav.menu },
+  ...(settings.reservations?.enabled ? [{ href: `${base}/book`, label: t.nav.book }] : []),
+  { href: `${base}/news`, label: t.nav.news },
+  { href: `${base}/info`, label: t.nav.info },
+  ...navPages.map((p) => ({ href: `${base}/${p.slug}`, label: p.title })),
+]
+
+/** "69001 Lyon" on the last address line → "Lyon". */
+export const cityOf = (address?: string | null): string | undefined =>
+  address?.trim().split('\n').pop()?.replace(/^\d{4,5}\s*/, '').trim() || undefined
+
+/** "Ouvert · jusqu'à 14:30" / "Fermé · ouvre demain à 12:00", in the visitor's language. */
+export function statusText(site: Site, now = new Date()): { open: boolean; label: string; detail?: string } {
+  const { t, settings, locale } = site
+  const status = openingStatus(settings.services ?? [], settings.closures ?? [], settings.timezone, now)
+  if (status.open) return { open: true, label: t.status.open, detail: format(t.status.until, { time: status.until }) }
+  if (!status.next) return { open: false, label: t.status.closed }
+  const today = dayInZone(now, settings.timezone)
+  const { day, time } = status.next
+  const detail =
+    day === today
+      ? format(t.status.opensToday, { time })
+      : day === addDays(today, 1)
+        ? format(t.status.opensTomorrow, { time })
+        : format(t.status.opensOn, { day: weekdayName(weekdayOf(day), locale), time })
+  return { open: false, label: t.status.closed, detail }
+}
+
+/** Opens the phone's maps app with directions (universal link, iOS and Android). */
+export const directionsUrl = ({ latitude, longitude, address }: RestaurantSetting): string | undefined =>
+  latitude != null && longitude != null
+    ? `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
+    : address
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.replace(/\n/g, ', '))}`
+      : undefined
+
+export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`

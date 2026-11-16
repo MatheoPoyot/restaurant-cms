@@ -7,15 +7,22 @@ const base = 'http://localhost:3000'
 const day = addDays(dayInZone(new Date(), 'Europe/Paris'), 3)
 const email = `e2e-${Date.now()}@example.test`
 
+async function openStep2(page: import('@playwright/test').Page) {
+  await page.goto(`${base}/pizzeria-nonna/fr/book`)
+  await page.locator('label.chip:has(input[name="guests"][value="2"])').click()
+  await page.locator('summary', { hasText: 'Autre date' }).click()
+  await page.locator('#other').fill(day)
+  await page.getByRole('button', { name: 'Voir les horaires disponibles' }).click()
+  await expect(page.getByText('Heure')).toBeVisible()
+}
+
 test('a visitor books a table and the booking is confirmed (automatic mode)', async ({ page }) => {
   await page.goto(`${base}/pizzeria-nonna`)
   await expect(page).toHaveURL(/\/pizzeria-nonna\/fr$/)
   await page.getByRole('link', { name: 'Réserver une table' }).first().click()
+  await expect(page).toHaveURL(/\/book$/)
 
-  await page.getByLabel('Date').fill(day)
-  await page.getByLabel('Nombre de personnes').selectOption('2')
-  await page.getByRole('button', { name: 'Voir les horaires disponibles' }).click()
-
+  await openStep2(page)
   await page.locator('label:has(input[name="time"]:not([disabled]))').first().click()
   await page.getByRole('textbox', { name: /^Nom/ }).fill('E2E Guest')
   await page.getByRole('textbox', { name: /^Email/ }).fill(email)
@@ -26,12 +33,52 @@ test('a visitor books a table and the booking is confirmed (automatic mode)', as
   await expect(page.getByRole('status')).toContainText('réservation est confirmée')
 })
 
+test('missing fields are reported next to each field and in a focused summary', async ({ page }) => {
+  await openStep2(page)
+  await page.getByRole('textbox', { name: /^Email/ }).fill('not-an-email')
+  await page.getByRole('button', { name: 'Envoyer la réservation' }).click()
+
+  // Next.js also renders a role=alert route announcer.
+  const summary = page.getByRole('alert').filter({ hasText: 'Merci de corriger' })
+  await expect(summary).toBeFocused()
+  await expect(summary).toContainText('Choisissez un horaire.')
+  await expect(page.getByRole('textbox', { name: /^Nom/ })).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('textbox', { name: /^Email/ })).toHaveValue('not-an-email')
+  await expect(page.locator('#email-error')).toContainText('email valide')
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the menu opens full screen, navigates, and the booking bar stays reachable', async ({ page }) => {
+    await page.goto(`${base}/le-petit-bistrot/fr`)
+    await expect(page.locator('#booking-bar')).toBeVisible()
+    const dialog = page.getByRole('dialog')
+    // Retry until React has hydrated the button (slow in dev mode).
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Ouvrir le menu' }).click()
+      await expect(dialog).toBeVisible({ timeout: 1000 })
+    }).toPass()
+    await dialog.getByRole('link', { name: 'La carte' }).click()
+    await expect(page).toHaveURL(/\/menu$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('La carte')
+    await expect(dialog).toBeHidden()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  })
+})
+
 test('the guest cancels from the signed link in the email', async ({ page }) => {
   const { getPayload } = await import('payload')
   const { default: config } = await import('../../src/payload.config')
   const { cancelToken } = await import('../../src/reservations/token')
   const payload = await getPayload({ config })
-  const { docs } = await payload.find({ collection: 'reservations', where: { email: { equals: email } }, limit: 1 })
+  // Latest booking made by the first test (looked up by name: a worker restart re-creates `email`).
+  const { docs } = await payload.find({
+    collection: 'reservations',
+    where: { name: { equals: 'E2E Guest' }, status: { equals: 'confirmed' } },
+    sort: '-createdAt',
+    limit: 1,
+  })
   expect(docs).toHaveLength(1)
 
   await page.goto(`${base}/pizzeria-nonna/fr/book/cancel?token=${cancelToken(docs[0].id)}`)

@@ -25,6 +25,7 @@ export type SeedRestaurant = {
   mode: 'manual' | 'auto'
   slotMinutes: '15' | '30' | '60'
   capacity: number
+  cuisine: L
   tagline: L
   about: L
   coverAlt: L
@@ -49,7 +50,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Le Petit Bistrot',
     slug: 'le-petit-bistrot',
     color: '#7c2d12',
-    font: 'playfair',
+    font: 'dm-serif',
+    cuisine: { fr: 'Bistrot lyonnais', en: 'Lyon bistro' },
     locales: ['fr', 'en'],
     mode: 'manual',
     slotMinutes: '30',
@@ -105,7 +107,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Pizzeria Nonna',
     slug: 'pizzeria-nonna',
     color: '#15803d',
-    font: 'poppins',
+    font: 'fraunces',
+    cuisine: { fr: 'Pizzeria napolitaine', en: 'Neapolitan pizzeria', it: 'Pizzeria napoletana' },
     locales: ['fr', 'it', 'en'],
     mode: 'auto',
     slotMinutes: '30',
@@ -159,7 +162,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Sakura Ramen',
     slug: 'sakura-ramen',
     color: '#be185d',
-    font: 'inter',
+    font: 'bricolage',
+    cuisine: { fr: 'Comptoir à ramen', en: 'Ramen counter' },
     locales: ['fr', 'en'],
     mode: 'auto',
     slotMinutes: '15',

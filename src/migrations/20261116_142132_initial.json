@@ -1268,6 +1268,12 @@
       "name": "restaurant_settings_locales",
       "schema": "",
       "columns": {
+        "cuisine": {
+          "name": "cuisine",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "tagline": {
           "name": "tagline",
           "type": "varchar",
@@ -7034,9 +7040,10 @@
       "schema": "public",
       "values": [
         "playfair",
-        "lora",
-        "inter",
-        "poppins"
+        "fraunces",
+        "cormorant",
+        "dm-serif",
+        "bricolage"
       ]
     },
     "public.enum_restaurant_settings_default_locale": {
@@ -7246,6 +7253,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "bc04d268-b22d-4427-822b-b6f8b8367608",
+  "id": "137fc241-a64c-45af-b613-eb5270a63f05",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

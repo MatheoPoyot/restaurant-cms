@@ -1,17 +1,17 @@
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+
+import { bodyFont, HEADING_FONTS } from '@/lib/fonts'
 
 import '../styles.css'
 
-const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
-
-export const metadata: Metadata = { title: 'Nos restaurants' }
+export const metadata: Metadata = { title: 'Nos restaurants', description: 'Les restaurants de la plateforme.' }
+export const viewport: Viewport = { themeColor: '#f6f1e9', viewportFit: 'cover' }
 
 export default function PlatformLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={body.variable}>
-      <body className="min-h-screen bg-stone-50 font-sans text-stone-900">{children}</body>
+    <html lang="fr" className={`${bodyFont.variable} ${HEADING_FONTS.playfair.variable}`}>
+      <body className="min-h-dvh bg-paper font-sans text-ink">{children}</body>
     </html>
   )
 }

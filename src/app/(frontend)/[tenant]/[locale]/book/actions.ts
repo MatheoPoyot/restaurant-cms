@@ -6,17 +6,19 @@ import { getPayload, ValidationError } from 'payload'
 
 import { validatePhone } from '@/fields/validators'
 import { isLocale } from '@/i18n/locales'
-import type { Messages } from '@/i18n/messages'
+import { format, getMessages, type Messages } from '@/i18n/messages'
+import { formatDay } from '@/lib/format'
 import { allow } from '@/lib/rateLimit'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { createOnlineReservation, findActiveTenant, ReservationError } from '@/reservations/create'
 import { verifyCancelToken } from '@/reservations/token'
 
 export type BookingValues = { name: string; email: string; phone: string; notes: string; time: string }
+export type BookingField = keyof Messages['book']['fieldErrors']
 export type BookingState =
   | { status: 'idle' }
-  | { status: 'success'; confirmed: boolean }
-  | { status: 'error'; error: keyof Messages['book']['errors']; values: BookingValues }
+  | { status: 'success'; confirmed: boolean; recap?: string }
+  | { status: 'error'; error: keyof Messages['book']['errors']; fields?: BookingField[]; values: BookingValues }
 
 const field = (form: FormData, key: string, max: number): string => {
   const value = form.get(key)
@@ -39,25 +41,26 @@ export async function submitBooking(_prev: BookingState, form: FormData): Promis
   // Honeypot filled = bot: pretend it worked so it does not retry.
   if (field(form, 'website', 200)) return { status: 'success', confirmed: false }
 
-  // X-Real-IP is set by Nginx; the app port only listens on 127.0.0.1, so clients cannot forge it.
-  const ip = (await headers()).get('x-real-ip') ?? 'unknown'
-  if (!allow(`booking:${ip}`, 5, 10 * 60_000)) return fail('rateLimit')
-  if (!(await verifyTurnstile(form.get('cf-turnstile-response'), ip))) return fail('captcha')
+  // Field errors first (cheap, no external call), so the guest can fix everything at once.
+  const fields: BookingField[] = []
+  if (!values.name) fields.push('name')
+  if (!EMAIL.test(values.email)) fields.push('email')
+  if (values.phone && validatePhone(values.phone) !== true) fields.push('phone')
+  if (!/^\d{2}:\d{2}$/.test(values.time)) fields.push('time')
+  if (fields.length) return { status: 'error', error: 'invalid', fields, values }
 
+  // Hidden fields: only a tampered form gets here with bad values.
   const locale = field(form, 'locale', 5)
   const day = field(form, 'day', 10)
   const partySize = Number(field(form, 'partySize', 3))
   const valid =
-    isLocale(locale) &&
-    /^\d{4}-\d{2}-\d{2}$/.test(day) &&
-    /^\d{2}:\d{2}$/.test(values.time) &&
-    Number.isInteger(partySize) &&
-    partySize >= 1 &&
-    partySize <= 50 &&
-    values.name.length > 0 &&
-    EMAIL.test(values.email) &&
-    (!values.phone || validatePhone(values.phone) === true)
+    isLocale(locale) && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isInteger(partySize) && partySize >= 1 && partySize <= 50
   if (!valid) return fail('invalid')
+
+  // X-Real-IP is set by Nginx; the app port only listens on 127.0.0.1, so clients cannot forge it.
+  const ip = (await headers()).get('x-real-ip') ?? 'unknown'
+  if (!allow(`booking:${ip}`, 5, 10 * 60_000)) return fail('rateLimit')
+  if (!(await verifyTurnstile(form.get('cf-turnstile-response'), ip))) return fail('captcha')
 
   const payload = await getPayload({ config })
   const booking = await findActiveTenant(payload, field(form, 'tenant', 100))
@@ -73,7 +76,12 @@ export async function submitBooking(_prev: BookingState, form: FormData): Promis
       notes: values.notes || undefined,
       locale,
     })
-    return { status: 'success', confirmed: doc.status === 'confirmed' }
+    const recap = format(getMessages(locale).email.details, {
+      partySize,
+      date: formatDay(day, locale, 'full'),
+      time: values.time,
+    })
+    return { status: 'success', confirmed: doc.status === 'confirmed', recap }
   } catch (err) {
     if (err instanceof ReservationError) return fail(err.code)
     if (err instanceof ValidationError) return fail('invalid')

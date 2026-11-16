@@ -46,6 +46,13 @@ export const RestaurantSettings: CollectionConfig = {
         {
           label: 'Identité',
           fields: [
+            {
+              name: 'cuisine',
+              label: 'Type de cuisine (ex. Bistrot lyonnais)',
+              type: 'text',
+              localized: true,
+              maxLength: 60,
+            },
             { name: 'tagline', label: 'Accroche', type: 'text', localized: true },
             { name: 'about', label: 'Présentation', type: 'textarea', localized: true },
             { name: 'logo', label: 'Logo', type: 'upload', relationTo: 'media' },

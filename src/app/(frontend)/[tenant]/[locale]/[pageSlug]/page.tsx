@@ -37,9 +37,10 @@ export default async function FreePage({ params }: Props) {
   const page = await getPage(site, pageSlug)
   if (!page) notFound()
   return (
-    <article className="container-site max-w-3xl py-12">
-      <h1 className="text-4xl font-bold">{page.title}</h1>
-      <div className="mt-8">
+    <article className="container-site max-w-3xl py-12 sm:py-20">
+      <p className="kicker text-brand-ink">{site.tenant.name}</p>
+      <h1 className="mt-3 text-[clamp(2.75rem,11vw,5.5rem)] leading-[0.92]">{page.title}</h1>
+      <div className="mt-10 border-t border-ink pt-10 [&_.prose>p:first-of-type]:dropcap">
         <RichText data={page.content} />
       </div>
     </article>

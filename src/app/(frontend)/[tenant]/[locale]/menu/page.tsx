@@ -1,7 +1,8 @@
+import { Info } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { DishItem } from '@/components/DishItem'
+import { DishRow } from '@/components/site/DishRow'
 import { formatDay, formatPrice, weekdayName } from '@/lib/format'
 import { jsonLd } from '@/lib/jsonLd'
 import { menuJsonLd } from '@/lib/schemaOrg'
@@ -27,10 +28,11 @@ export default async function MenuPage({ params }: Props) {
   if (!site) notFound()
   const { payload, t } = site
   const today = dayInZone(new Date(), site.settings.timezone)
+  const query = { where: { tenant: { equals: site.tenant.id } }, sort: 'order', limit: 20, locale: site.locale, overrideAccess: false } as const
 
   const [menus, setMenus] = await Promise.all([
-    payload.find({ collection: 'menus', where: { tenant: { equals: site.tenant.id } }, sort: 'order', depth: 2, limit: 20, locale: site.locale, overrideAccess: false }),
-    payload.find({ collection: 'set-menus', where: { tenant: { equals: site.tenant.id } }, sort: 'order', depth: 1, limit: 20, locale: site.locale, overrideAccess: false }),
+    payload.find({ collection: 'menus', depth: 2, ...query }),
+    payload.find({ collection: 'set-menus', depth: 1, ...query }),
   ])
   const currentSetMenus = setMenus.docs.filter((m) => (!m.validFrom || m.validFrom <= today) && (!m.validUntil || today <= m.validUntil))
 
@@ -39,56 +41,104 @@ export default async function MenuPage({ params }: Props) {
     const hours = menu.from && menu.until ? `${t.menu.from} ${menu.from} ${t.menu.to} ${menu.until}` : ''
     return days || hours ? `${t.menu.served} ${[days, hours].filter(Boolean).join(' ')}` : null
   }
+  const anchors = [
+    ...(currentSetMenus.length ? [{ id: 'set-menus', label: t.menu.setMenus }] : []),
+    ...menus.docs.map((m) => ({ id: `menu-${m.id}`, label: m.title })),
+  ]
 
   return (
-    <div className="container-site py-12">
+    <div className="pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(menuJsonLd(site, menus.docs, currentSetMenus)) }} />
-      <h1 className="text-4xl font-bold">{t.menu.title}</h1>
-      {!menus.docs.length && !currentSetMenus.length ? <p className="mt-6">{t.menu.empty}</p> : null}
 
-      {currentSetMenus.length ? (
-        <section className="mt-10">
-          <h2 className="text-3xl font-bold">{t.menu.setMenus}</h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {currentSetMenus.map((m) => (
-              <article key={m.id} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-2xl font-bold">{m.name}</h3>
-                  <p className="text-xl font-semibold">{formatPrice(m.price, site.locale)}</p>
-                </div>
-                {m.description ? <p className="mt-2 text-stone-700">{m.description}</p> : null}
-                {m.validUntil ? <p className="mt-1 text-sm text-stone-600">{t.menu.validUntil} {formatDay(m.validUntil, site.locale)}</p> : null}
-                <dl className="mt-4 space-y-3">
-                  {(m.courses ?? []).map((course) => (
-                    <div key={course.id}>
-                      <dt className="font-semibold">{course.title}</dt>
-                      <dd className="text-stone-700">{(course.choices ?? []).filter(isDish).map((d) => d.name).join(' · ')}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </article>
+      <header className="container-site pt-12 pb-8 sm:pt-20">
+        {site.settings.cuisine ? <p className="kicker text-brand-ink">{site.settings.cuisine}</p> : null}
+        <h1 className="mt-3 text-[clamp(3rem,13vw,7rem)] leading-[0.9]">{t.menu.title}</h1>
+        <p className="mt-6 flex max-w-xl gap-3 text-ink-soft">
+          <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-ink" />
+          {t.menu.allergenNotice}
+        </p>
+      </header>
+
+      {anchors.length > 1 ? (
+        <nav aria-label={t.menu.title} className="sticky top-16 z-20 border-y border-line bg-paper/95">
+          <ul className="container-site flex snap-x gap-2 overflow-x-auto py-3 [scrollbar-width:none]">
+            {anchors.map((a) => (
+              <li key={a.id} className="snap-start">
+                <a href={`#${a.id}`} className="chip whitespace-nowrap">
+                  {a.label}
+                </a>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </nav>
       ) : null}
 
-      {menus.docs.map((menu) => (
-        <section key={menu.id} className="mt-14">
-          <h2 className="text-3xl font-bold">{menu.title}</h2>
-          {servedLabel(menu) ? <p className="mt-1 text-stone-600">{servedLabel(menu)}</p> : null}
-          {menu.description ? <p className="mt-2 text-stone-700">{menu.description}</p> : null}
-          {(menu.sections ?? []).map((section) => (
-            <div key={section.id} className="mt-8">
-              <h3 className="border-b border-stone-300 pb-2 text-2xl font-semibold">{section.title}</h3>
-              <ul className="divide-y divide-stone-200">
-                {(section.dishes ?? []).filter(isDish).map((dish) => (
-                  <DishItem key={dish.id} dish={dish} site={site} />
-                ))}
-              </ul>
+      <div className="sections container-site space-y-20 pt-12 sm:space-y-28 sm:pt-16">
+        {!menus.docs.length && !currentSetMenus.length ? <p className="text-lg">{t.menu.empty}</p> : null}
+
+        {currentSetMenus.length ? (
+          <section aria-labelledby="set-menus" className="reveal">
+            <p className="section-number kicker text-brand-ink" aria-hidden />
+            <h2 id="set-menus" className="mt-2 border-b border-ink pb-4 text-[clamp(2rem,7vw,3.25rem)]">
+              {t.menu.setMenus}
+            </h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              {currentSetMenus.map((m) => (
+                <article key={m.id} className="ticket">
+                  <div className="relative flex items-start justify-between gap-4">
+                    <h3 className="text-[1.75rem] leading-tight">{m.name}</h3>
+                    <p className="font-display text-3xl leading-none text-brand-ink tabular-nums">{formatPrice(m.price, site.locale)}</p>
+                  </div>
+                  {m.description ? <p className="relative mt-2 text-ink-soft">{m.description}</p> : null}
+                  <dl className="relative mt-6 space-y-4">
+                    {(m.courses ?? []).map((course) => (
+                      <div key={course.id} className="text-center">
+                        <dt className="kicker text-ink-soft">{course.title}</dt>
+                        <dd className="mt-1 font-display text-lg">
+                          {(course.choices ?? [])
+                            .filter(isDish)
+                            .map((d) => d.name)
+                            .join(' · ')}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {m.validUntil ? (
+                    <p className="relative mt-6 text-center text-sm text-ink-soft">
+                      {t.menu.validUntil} {formatDay(m.validUntil, site.locale)}
+                    </p>
+                  ) : null}
+                </article>
+              ))}
             </div>
-          ))}
-        </section>
-      ))}
+          </section>
+        ) : null}
+
+        {menus.docs.map((menu) => (
+          <section key={menu.id} aria-labelledby={`menu-${menu.id}`} className="reveal">
+            <p className="section-number kicker text-brand-ink" aria-hidden />
+            <div className="mt-2 border-b border-ink pb-4">
+              <h2 id={`menu-${menu.id}`} className="text-[clamp(2rem,7vw,3.25rem)]">
+                {menu.title}
+              </h2>
+              {servedLabel(menu) ? <p className="mt-2 text-ink-soft first-letter:uppercase">{servedLabel(menu)}</p> : null}
+              {menu.description ? <p className="mt-2 max-w-[60ch] text-ink-soft">{menu.description}</p> : null}
+            </div>
+            {(menu.sections ?? []).map((section) => (
+              <div key={section.id} className="mt-10">
+                <h3 className="kicker flex items-center gap-4 font-sans text-brand-ink after:h-px after:flex-1 after:bg-line">
+                  {section.title}
+                </h3>
+                <ul className="divide-y divide-line">
+                  {(section.dishes ?? []).filter(isDish).map((dish) => (
+                    <DishRow key={dish.id} dish={dish} site={site} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
     </div>
   )
 }

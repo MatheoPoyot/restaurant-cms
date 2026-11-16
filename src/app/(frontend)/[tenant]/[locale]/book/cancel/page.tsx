@@ -35,8 +35,8 @@ export default async function CancelPage({ params, searchParams }: Props) {
     (reservation.status === 'pending' || reservation.status === 'confirmed')
 
   let body
-  if (!valid) body = <p className="mt-6 text-lg">{t.invalid}</p>
-  else if (!reservation.startsAt || new Date(reservation.startsAt) <= new Date()) body = <p className="mt-6 text-lg">{t.tooLate}</p>
+  if (!valid) body = <p className="text-lg">{t.invalid}</p>
+  else if (!reservation.startsAt || new Date(reservation.startsAt) <= new Date()) body = <p className="text-lg">{t.tooLate}</p>
   else
     body = (
       <CancelForm
@@ -51,9 +51,9 @@ export default async function CancelPage({ params, searchParams }: Props) {
     )
 
   return (
-    <div className="container-site max-w-2xl py-12">
-      <h1 className="text-4xl font-bold">{t.title}</h1>
-      {body}
+    <div className="container-site max-w-2xl py-12 sm:py-20">
+      <h1 className="text-[clamp(2.5rem,10vw,4.5rem)] leading-[0.95]">{t.title}</h1>
+      <div className="mt-8 rounded-[2rem] border border-line bg-surface p-6 sm:p-10">{body}</div>
     </div>
   )
 }

@@ -1,9 +1,10 @@
 'use client'
 
+import { Check, CircleAlert, LoaderCircle } from 'lucide-react'
 import Script from 'next/script'
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 
-import { submitBooking, type BookingState } from '@/app/(frontend)/[tenant]/[locale]/book/actions'
+import { submitBooking, type BookingField, type BookingState } from '@/app/(frontend)/[tenant]/[locale]/book/actions'
 import type { Messages } from '@/i18n/messages'
 
 declare global {
@@ -12,93 +13,151 @@ declare global {
   }
 }
 
+export type SlotGroup = { label: string; slots: { time: string; full: boolean }[] }
+
 type Props = {
   tenant: string
   locale: string
   day: string
   partySize: number
-  slots: { time: string; full: boolean }[]
+  groups: SlotGroup[]
   t: Messages['book']
   siteKey?: string
 }
 
-export function BookingForm({ tenant, locale, day, partySize, slots, t, siteKey }: Props) {
+export function BookingForm({ tenant, locale, day, partySize, groups, t, siteKey }: Props) {
   const [state, action, pending] = useActionState<BookingState, FormData>(submitBooking, { status: 'idle' })
+  const summary = useRef<HTMLDivElement>(null)
+  const done = useRef<HTMLDivElement>(null)
   const values = state.status === 'error' ? state.values : undefined
+  const invalid = new Set<BookingField>(state.status === 'error' ? (state.fields ?? []) : [])
 
-  // A Turnstile token is single-use: get a fresh one after a failed attempt.
   useEffect(() => {
-    if (state.status === 'error') window.turnstile?.reset()
+    if (state.status === 'error') {
+      // A Turnstile token is single-use: get a fresh one, then bring the error summary into focus.
+      window.turnstile?.reset()
+      summary.current?.focus()
+    }
+    if (state.status === 'success') done.current?.focus()
   }, [state])
 
   if (state.status === 'success') {
     return (
-      <p role="status" className="mt-8 rounded-2xl bg-green-50 p-6 text-lg text-green-900 ring-1 ring-green-200">
-        {state.confirmed ? t.successConfirmed : t.successPending}
-      </p>
+      <div ref={done} tabIndex={-1} role="status" className="mt-10 rounded-[2rem] border border-line bg-surface p-8 text-center sm:p-12">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand text-brand-contrast">
+          <Check aria-hidden className="size-7" />
+        </span>
+        <p className="mt-6 font-display text-2xl leading-snug sm:text-3xl">{state.confirmed ? t.successConfirmed : t.successPending}</p>
+        {state.recap ? (
+          <p className="mt-6 inline-block rounded-full bg-paper px-5 py-2 font-semibold">
+            <span className="sr-only">{t.recap} : </span>
+            {state.recap}
+          </p>
+        ) : null}
+      </div>
     )
   }
 
-  const input = (name: 'name' | 'email' | 'phone', type: string, autoComplete: string, required: boolean) => (
+  const describedBy = (name: BookingField) => (invalid.has(name) ? `${name}-error` : undefined)
+  const fieldError = (name: BookingField) =>
+    invalid.has(name) ? (
+      <p id={`${name}-error`} className="mt-2 flex items-center gap-1.5 text-sm font-medium text-danger">
+        <CircleAlert aria-hidden className="size-4 shrink-0" /> {t.fieldErrors[name]}
+      </p>
+    ) : null
+  const input = (name: 'name' | 'email' | 'phone', type: string, autoComplete: string, inputMode: 'text' | 'email' | 'tel', required: boolean) => (
     <div>
-      <label htmlFor={name} className="block font-medium">
-        {t[name]} {required ? <span className="text-sm text-stone-600">({t.required})</span> : null}
+      <label htmlFor={name} className="font-semibold">
+        {t[name]} {required ? <span className="font-normal text-ink-soft">({t.required})</span> : null}
       </label>
       <input
         id={name}
         name={name}
         type={type}
+        inputMode={inputMode}
         autoComplete={autoComplete}
         required={required}
         maxLength={name === 'name' ? 100 : name === 'email' ? 254 : 20}
         defaultValue={values?.[name]}
+        aria-invalid={invalid.has(name) || undefined}
+        aria-describedby={describedBy(name)}
         className="field"
       />
+      {fieldError(name)}
     </div>
   )
 
   return (
-    <form action={action} className="mt-8 space-y-6" aria-describedby={state.status === 'error' ? 'booking-error' : undefined}>
+    <form action={action} className="mt-10 space-y-10" noValidate>
       <input type="hidden" name="tenant" value={tenant} />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="day" value={day} />
       <input type="hidden" name="partySize" value={partySize} />
 
-      <fieldset>
-        <legend className="font-medium">{t.time}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {slots.map((slot) => (
-            <label
-              key={slot.time}
-              className={`cursor-pointer rounded-full border px-4 py-2 has-[:checked]:bg-brand has-[:checked]:text-brand-contrast has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-blue-600 ${slot.full ? 'cursor-not-allowed border-stone-200 text-stone-400 line-through' : 'border-stone-400'}`}
-            >
-              <input
-                type="radio"
-                name="time"
-                value={slot.time}
-                required
-                disabled={slot.full}
-                defaultChecked={values?.time === slot.time}
-                className="sr-only"
-              />
-              {slot.time}
-              {slot.full ? <span className="sr-only"> ({t.full})</span> : null}
-            </label>
+      {state.status === 'error' ? (
+        <div ref={summary} tabIndex={-1} role="alert" className="rounded-2xl border border-danger/40 bg-red-50 p-5 text-ink">
+          <p className="flex items-center gap-2 font-semibold text-danger">
+            <CircleAlert aria-hidden className="size-5 shrink-0" />
+            {invalid.size ? t.errorSummary : t.errors[state.error]}
+          </p>
+          {invalid.size ? (
+            <ul className="mt-2 list-disc space-y-1 pl-9">
+              {[...invalid].map((name) => (
+                <li key={name}>
+                  <a href={name === 'time' ? '#time-legend' : `#${name}`} className="underline underline-offset-2">
+                    {t.fieldErrors[name]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
+      <fieldset aria-describedby={describedBy('time')}>
+        <legend id="time-legend" className="font-semibold">
+          {t.time} <span className="font-normal text-ink-soft">({t.required})</span>
+        </legend>
+        {fieldError('time')}
+        <div className="mt-4 space-y-6">
+          {groups.map((group) => (
+            <div key={group.label}>
+              <p className="kicker text-ink-soft">{group.label}</p>
+              <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                {group.slots.map((slot) => (
+                  <label key={slot.time} className="chip px-0">
+                    <input
+                      type="radio"
+                      name="time"
+                      value={slot.time}
+                      disabled={slot.full}
+                      defaultChecked={values?.time === slot.time}
+                      className="sr-only"
+                    />
+                    {slot.time}
+                    {slot.full ? <span className="sr-only"> ({t.full})</span> : null}
+                  </label>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </fieldset>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {input('name', 'text', 'name', true)}
-        {input('email', 'email', 'email', true)}
-        {input('phone', 'tel', 'tel', false)}
-      </div>
-      <div>
-        <label htmlFor="notes" className="block font-medium">
-          {t.notes}
-        </label>
-        <textarea id="notes" name="notes" rows={3} maxLength={500} defaultValue={values?.notes} className="field" />
-      </div>
+      <fieldset className="space-y-5">
+        <legend className="sr-only">{t.step2}</legend>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {input('name', 'text', 'name', 'text', true)}
+          {input('email', 'email', 'email', 'email', true)}
+        </div>
+        {input('phone', 'tel', 'tel', 'tel', false)}
+        <div>
+          <label htmlFor="notes" className="font-semibold">
+            {t.notes}
+          </label>
+          <textarea id="notes" name="notes" rows={3} maxLength={500} defaultValue={values?.notes} className="field" />
+        </div>
+      </fieldset>
 
       {/* Honeypot: invisible to people, bots tend to fill every field. */}
       <div aria-hidden="true" className="hidden">
@@ -110,22 +169,18 @@ export function BookingForm({ tenant, locale, day, partySize, slots, t, siteKey 
 
       {siteKey ? (
         <>
-          <div className="cf-turnstile" data-sitekey={siteKey} data-language={locale} />
+          <div className="cf-turnstile min-h-[65px]" data-sitekey={siteKey} data-language={locale} data-theme="light" />
           <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
         </>
       ) : null}
 
-      <p className="text-sm text-stone-600">{t.privacy}</p>
-
-      {state.status === 'error' ? (
-        <p id="booking-error" role="alert" className="rounded-lg bg-red-50 p-4 text-red-900 ring-1 ring-red-200">
-          {t.errors[state.error]}
-        </p>
-      ) : null}
-
-      <button type="submit" className="btn" disabled={pending}>
-        {t.submit}
-      </button>
+      <div className="space-y-4">
+        <button type="submit" className="btn w-full sm:w-auto sm:px-10" disabled={pending} aria-busy={pending}>
+          {pending ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : null}
+          {t.submit}
+        </button>
+        <p className="max-w-[60ch] text-sm text-ink-soft">{t.privacy}</p>
+      </div>
     </form>
   )
 }

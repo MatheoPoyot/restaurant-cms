@@ -7,19 +7,51 @@ import { addDays, dayInZone } from '@/reservations/slots'
 
 import { RESTAURANTS, type SeedRestaurant } from './data'
 
-/** Abstract placeholder picture in the restaurant's colors (no download, no font needed). */
+/** Deterministic pseudo-random numbers (mulberry32), so the demo images are the same on every seed. */
+const random = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
+const FOOD = ['#c2552f', '#e3a23b', '#7a8f3a', '#5c7a2e', '#a8432f', '#d9c27a', '#8b5a3c', '#efe3c8']
+
+/** Illustrated top-down plate on a table tinted with the restaurant color (no download, no font). */
 async function placeholder(color: string, seed: number, width = 1600, height = 1000): Promise<Buffer> {
-  const circles = Array.from({ length: 6 }, (_, i) => {
-    const x = ((seed * 37 + i * 211) % width).toFixed(0)
-    const y = ((seed * 53 + i * 127) % height).toFixed(0)
-    const r = 80 + ((seed + i * 41) % 220)
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" fill-opacity="${0.08 + (i % 3) * 0.06}"/>`
+  const rnd = random(seed)
+  const pick = <T,>(list: T[]) => list[Math.floor(rnd() * list.length)]
+  const size = Math.min(width, height)
+  // Wide pictures (covers) keep the plate on the right, clear of the headline on top of it.
+  const cx = width > height * 1.2 ? width * (0.66 + rnd() * 0.1) : width * (0.38 + rnd() * 0.24)
+  const cy = height * (0.42 + rnd() * 0.16)
+  const plate = size * 0.36
+  const food = Array.from({ length: 4 + Math.floor(rnd() * 4) }, () => {
+    const a = rnd() * Math.PI * 2
+    const d = rnd() * plate * 0.38
+    return `<ellipse cx="${(cx + Math.cos(a) * d).toFixed(0)}" cy="${(cy + Math.sin(a) * d).toFixed(0)}" rx="${(plate * (0.12 + rnd() * 0.16)).toFixed(0)}" ry="${(plate * (0.08 + rnd() * 0.12)).toFixed(0)}" transform="rotate(${(rnd() * 180).toFixed(0)} ${cx.toFixed(0)} ${cy.toFixed(0)})" fill="${pick(FOOD)}"/>`
+  }).join('')
+  const herbs = Array.from({ length: 14 }, () => {
+    const a = rnd() * Math.PI * 2
+    const d = rnd() * plate * 0.5
+    return `<circle cx="${(cx + Math.cos(a) * d).toFixed(0)}" cy="${(cy + Math.sin(a) * d).toFixed(0)}" r="${(size * 0.006 + rnd() * size * 0.006).toFixed(1)}" fill="#3f6b2a" opacity=".85"/>`
   }).join('')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#1c1917"/>
-    </linearGradient></defs>
-    <rect width="100%" height="100%" fill="url(#g)"/>${circles}</svg>`
+    <defs>
+      <radialGradient id="table" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#14110e"/></radialGradient>
+      <radialGradient id="dish" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#e9e1d3"/></radialGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="${(size * 0.02).toFixed(0)}"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="${(size * 0.004).toFixed(1)}"/></filter>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#table)"/>
+    <rect x="${(width * (rnd() > 0.5 ? 0.04 : 0.72)).toFixed(0)}" y="${(height * 0.08).toFixed(0)}" width="${(width * 0.22).toFixed(0)}" height="${(height * 0.84).toFixed(0)}" rx="12" fill="#f3ece0" opacity=".14"/>
+    <circle cx="${(cx + size * 0.02).toFixed(0)}" cy="${(cy + size * 0.035).toFixed(0)}" r="${plate.toFixed(0)}" fill="#000" opacity=".45" filter="url(#blur)"/>
+    <circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${plate.toFixed(0)}" fill="url(#dish)"/>
+    <circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${(plate * 0.72).toFixed(0)}" fill="none" stroke="#d8cdb9" stroke-width="${(size * 0.004).toFixed(1)}"/>
+    <g filter="url(#soft)">${food}</g>${herbs}
+    <circle cx="${(cx + plate * 1.45).toFixed(0)}" cy="${(cy - plate * 0.55).toFixed(0)}" r="${(plate * 0.32).toFixed(0)}" fill="#f6f1e9" opacity=".9"/>
+    <circle cx="${(cx + plate * 1.45).toFixed(0)}" cy="${(cy - plate * 0.55).toFixed(0)}" r="${(plate * 0.24).toFixed(0)}" fill="${color}" opacity=".55"/>
+  </svg>`
   return sharp(Buffer.from(svg)).png().toBuffer()
 }
 
@@ -89,6 +121,7 @@ async function seedRestaurant(payload: Payload, r: SeedRestaurant, index: number
     locale: 'fr',
     data: {
       tenant: tenant.id,
+      cuisine: r.cuisine.fr,
       tagline: r.tagline.fr,
       about: r.about.fr,
       cover,
@@ -124,6 +157,7 @@ async function seedRestaurant(payload: Payload, r: SeedRestaurant, index: number
       id: settings.id,
       locale,
       data: {
+        cuisine: r.cuisine[locale] ?? r.cuisine.fr,
         tagline: r.tagline[locale],
         about: r.about[locale],
         // Array rows keep their ids so only the label changes for this locale.

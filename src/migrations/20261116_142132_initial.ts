@@ -7,7 +7,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_users_tenants_role" AS ENUM('staff', 'editor', 'owner');
   CREATE TYPE "public"."enum_restaurant_settings_services_days" AS ENUM('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun');
   CREATE TYPE "public"."enum_restaurant_settings_enabled_locales" AS ENUM('fr', 'en', 'es', 'de', 'it');
-  CREATE TYPE "public"."enum_restaurant_settings_font" AS ENUM('playfair', 'lora', 'inter', 'poppins');
+  CREATE TYPE "public"."enum_restaurant_settings_font" AS ENUM('playfair', 'fraunces', 'cormorant', 'dm-serif', 'bricolage');
   CREATE TYPE "public"."enum_restaurant_settings_default_locale" AS ENUM('fr', 'en', 'es', 'de', 'it');
   CREATE TYPE "public"."enum_restaurant_settings_reservations_mode" AS ENUM('manual', 'auto');
   CREATE TYPE "public"."enum_restaurant_settings_reservations_slot_minutes" AS ENUM('15', '30', '60');
@@ -142,6 +142,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "restaurant_settings_locales" (
+  	"cuisine" varchar,
   	"tagline" varchar,
   	"about" varchar,
   	"id" serial PRIMARY KEY NOT NULL,

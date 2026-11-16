@@ -20,6 +20,25 @@ Projet portfolio : 3 restaurants fictifs, déployé sur un petit VPS (1 Go de RA
   siennes. Thème personnalisable (logo, couleur, police). SEO : métadonnées, sitemap, schema.org.
 - **Anti-spam** : Cloudflare Turnstile + honeypot + limite de requêtes par IP.
 
+## Design du site public
+
+Direction « carte imprimée » (style éditorial, choisi avec le skill UI/UX Pro Max) : papier crème, encre
+chaude, filets fins, rubriques numérotées automatiquement (« N° 01 »), pointillés entre plat et prix, lettrines.
+
+- **Mobile d'abord** : chaque style de base vise ~375 px, `sm:` / `lg:` enrichissent. Barre « Réserver »
+  fixée sous le pouce (zones sûres iOS/Android respectées), menu plein écran en `<dialog>` natif,
+  cibles tactiles ≥ 44 px, texte ≥ 16 px, aucun défilement horizontal (vérifié par les tests e2e).
+- **Thème par restaurant** : couleur de marque (le texte posé dessus passe en noir ou blanc selon le
+  contraste, et une variante foncée garantit 4,5:1 quand la couleur sert de texte), police des titres
+  parmi Playfair Display, Fraunces, Cormorant, DM Serif Display, Bricolage Grotesque ; texte en Karla.
+- **Utile** : badge « Ouvert / Fermé · ouvre à 19:00 » calculé depuis les horaires, raccourcis Appeler /
+  Itinéraire, créneaux groupés par service, erreurs de formulaire au champ près + récapitulatif focalisé.
+- **Sobriété** : animations d'apparition en CSS pur (scroll-driven), désactivées si l'utilisateur
+  préfère réduire les animations ; icônes SVG Lucide ; images pré-générées en webp (pas de traitement à
+  la volée sur le VPS).
+
+Tokens et composants : `src/app/(frontend)/styles.css`. Polices : `src/lib/fonts.ts`.
+
 ## Démarrage rapide (développement)
 
 Prérequis : Node 24 (`nvm use`), Docker Desktop.

@@ -2,12 +2,15 @@ import Link from 'next/link'
 
 export default function NotFound() {
   return (
-    <div className="container-site py-24 text-center">
-      <h1 className="text-4xl font-bold">404</h1>
-      <p className="mt-4">Page introuvable · Page not found</p>
-      <p className="mt-6">
-        <Link href="/" className="underline">
-          ← Accueil / Home
+    <div className="container-site flex min-h-[70dvh] flex-col justify-center py-24">
+      <p className="kicker text-ink-soft">Erreur · Error 404</p>
+      <h1 className="mt-4 text-[clamp(3rem,14vw,8rem)] leading-[0.9]">Page introuvable</h1>
+      <p className="mt-4 text-lg text-ink-soft" lang="en">
+        Page not found
+      </p>
+      <p className="mt-10">
+        <Link href="/" className="btn">
+          ← Accueil · Home
         </Link>
       </p>
     </div>
