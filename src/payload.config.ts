@@ -1,34 +1,130 @@
-import { postgresAdapter } from '@payloadcms/db-postgres'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
+import { seoPlugin } from '@payloadcms/plugin-seo'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { en } from '@payloadcms/translations/languages/en'
+import { fr } from '@payloadcms/translations/languages/fr'
+import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
+import { isSuperAdmin, tenantsWithRole } from './access/roles'
+import { Dishes } from './collections/Dishes'
 import { Media } from './collections/Media'
+import { Menus } from './collections/Menus'
+import { Pages } from './collections/Pages'
+import { Posts } from './collections/Posts'
+import { Reservations } from './collections/Reservations'
+import { RestaurantSettings } from './collections/RestaurantSettings'
+import { SetMenus } from './collections/SetMenus'
+import { TENANT_SCOPED, Tenants } from './collections/Tenants'
+import { tenantRoleField, Users } from './collections/Users'
+import { LOCALE_LABELS, LOCALES } from './i18n/locales'
+import { jobs } from './jobs'
+import { migrations } from './migrations'
+import type { Config, User } from './payload-types'
+import { seed } from './seed'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const required = (name: string): string => {
+  const value = process.env[name]
+  if (!value) throw new Error(`Missing environment variable ${name} (see .env.example)`)
+  return value
+}
+
+const serverURL = (process.env.SERVER_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+const smtpPort = Number(process.env.SMTP_PORT ?? 587)
+
 export default buildConfig({
+  serverURL,
+  // Only our own origin may call the API with the admin's cookies.
+  cors: [serverURL],
+  csrf: [serverURL],
+  secret: required('PAYLOAD_SECRET'),
   admin: {
     user: Users.slug,
-    importMap: {
-      baseDir: path.resolve(dirname),
-    },
+    meta: { titleSuffix: ' – Restaurant CMS' },
+    importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, Media],
+  collections: [Tenants, Users, RestaurantSettings, Media, Dishes, Menus, SetMenus, Posts, Pages, Reservations],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
-  typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  localization: {
+    locales: LOCALES.map((code) => ({ code, label: LOCALE_LABELS[code] })),
+    defaultLocale: 'fr',
+    fallback: true,
   },
+  i18n: { supportedLanguages: { fr, en }, fallbackLanguage: 'fr' },
+  // The site reads data through the Local API and the admin uses REST: GraphQL would only add attack surface.
+  graphQL: { disable: true },
+  upload: { limits: { fileSize: 5 * 1024 * 1024 } },
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
-    },
+    pool: { connectionString: required('DATABASE_URL'), max: 10 },
+    // Dev syncs the schema automatically; production applies src/migrations at startup.
+    // After changing a collection: pnpm payload migrate:create <name>, and commit the file.
+    prodMigrations: migrations,
   }),
+  // Without SMTP settings Payload just logs emails to the console.
+  email: process.env.SMTP_HOST
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM ?? 'reservations@example.com',
+        defaultFromName: process.env.SMTP_FROM_NAME ?? 'Restaurant CMS',
+        transportOptions: {
+          host: process.env.SMTP_HOST,
+          port: smtpPort,
+          secure: smtpPort === 465,
+          auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+        },
+      })
+    : undefined,
+  jobs,
+  // Docker demo: SEED_ON_INIT=true fills an empty database at startup (no-op once data exists).
+  onInit: async (payload) => {
+    if (process.env.SEED_ON_INIT === 'true') await seed(payload)
+  },
   sharp,
-  plugins: [],
+  plugins: [
+    multiTenantPlugin<Config>({
+      collections: Object.fromEntries(
+        TENANT_SCOPED.map((slug) => [slug, slug === 'restaurant-settings' ? { isGlobal: true } : {}]),
+      ),
+      // Done by Tenants' beforeDelete hook instead (see there why).
+      cleanupAfterTenantDelete: false,
+      tenantsArrayField: {
+        includeDefaultField: true,
+        rowFields: [tenantRoleField],
+        // Memberships are edited by super-admins and owners; Users.ts checks which restaurants.
+        arrayFieldAccess: {
+          create: ({ req: { user } }) => isSuperAdmin(user as User) || tenantsWithRole(user as User, 'owner').length > 0,
+          update: ({ req: { user } }) => isSuperAdmin(user as User) || tenantsWithRole(user as User, 'owner').length > 0,
+        },
+      },
+      userHasAccessToAllTenants: (user) => isSuperAdmin(user),
+      i18n: {
+        translations: {
+          fr: {
+            'nav-tenantSelector-label': 'Restaurant',
+            'field-assignedTenant-label': 'Restaurant',
+            'assign-tenant-button-label': 'Changer de restaurant',
+            'assign-tenant-modal-title': 'Changer « {{title}} » de restaurant',
+          },
+        },
+      },
+    }),
+    seoPlugin({
+      collections: ['pages', 'posts'],
+      uploadsCollection: 'media',
+      generateTitle: ({ doc }) => doc?.title,
+      generateDescription: ({ doc }) => doc?.excerpt,
+      fields: ({ defaultFields }) =>
+        defaultFields.map((field) =>
+          'name' in field && (field.name === 'title' || field.name === 'description') ? { ...field, localized: true } : field,
+        ),
+    }),
+  ],
 })

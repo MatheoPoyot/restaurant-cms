@@ -1,0 +1,28 @@
+# /etc/nginx/sites-available/restaurant-cms  (then: ln -s ../sites-available/restaurant-cms /etc/nginx/sites-enabled/)
+# HTTPS: sudo certbot --nginx -d resto.example.com   (certbot adds the 443 server block and the redirect)
+
+# Throttle POSTs only (booking form, admin login, uploads); GETs are cached by the app.
+map $request_method $post_limit_key {
+    POST    $binary_remote_addr;
+    default "";
+}
+limit_req_zone $post_limit_key zone=posts:10m rate=30r/m;
+
+server {
+    listen 80;
+    server_name resto.example.com;
+
+    client_max_body_size 6m;   # media uploads are capped at 5 MB by the app
+
+    location / {
+        limit_req zone=posts burst=20 nodelay;
+
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # Overwrite (do not append): the app trusts these for rate limiting.
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

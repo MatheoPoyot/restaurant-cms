@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest'
+
+import { changedTenantIds, firstUserIsSuperAdmin } from '@/collections/Users'
+import { validateTenantSlug } from '@/collections/Tenants'
+import { customerEmail, escapeHtml } from '@/email/reservationEmail'
+import { validatePhone, validateTime } from '@/fields/validators'
+import { jsonLd } from '@/lib/jsonLd'
+import { allow } from '@/lib/rateLimit'
+
+process.env.PAYLOAD_SECRET ||= 'unit-test-secret'
+const { cancelToken, verifyCancelToken } = await import('@/reservations/token')
+
+describe('cancel token', () => {
+  it('round-trips and rejects tampering', () => {
+    const token = cancelToken(42)
+    expect(verifyCancelToken(token)).toBe(42)
+    const [, sig] = token.split('.')
+    expect(verifyCancelToken(`43.${sig}`)).toBeNull()
+    expect(verifyCancelToken(`42.${sig.slice(0, -1)}A`)).toBeNull()
+    expect(verifyCancelToken('42')).toBeNull()
+    expect(verifyCancelToken(undefined)).toBeNull()
+  })
+})
+
+describe('changedTenantIds (privilege-escalation guard)', () => {
+  const row = (tenant: number, role: 'owner' | 'editor' | 'staff') => ({ tenant, role })
+  it('reports added, removed and re-roled memberships only', () => {
+    expect(changedTenantIds([row(1, 'owner')], [row(1, 'owner')])).toEqual([])
+    expect(changedTenantIds([row(1, 'owner')], [row(1, 'owner'), row(2, 'staff')])).toEqual([2])
+    expect(changedTenantIds([row(1, 'owner'), row(2, 'staff')], [row(1, 'owner')])).toEqual([2])
+    expect(changedTenantIds([row(1, 'staff')], [row(1, 'owner')])).toEqual([1, 1])
+  })
+  it('treats populated and raw tenant ids the same', () => {
+    expect(changedTenantIds([{ tenant: { id: 1 } as never, role: 'owner' }], [row(1, 'owner')])).toEqual([])
+  })
+})
+
+describe('validators', () => {
+  it('re-implements required, since a custom validate replaces the default one', () => {
+    expect(validateTime('', { required: true })).not.toBe(true)
+    expect(validateTime('', { required: false })).toBe(true)
+    expect(validateTime('24:00')).not.toBe(true)
+    expect(validateTime('19:30')).toBe(true)
+    expect(validatePhone('+33 1 23 45 67 89')).toBe(true)
+    expect(validatePhone('<script>')).not.toBe(true)
+  })
+  it('keeps restaurant slugs from shadowing app routes', () => {
+    expect(validateTenantSlug('le-bistrot')).toBe(true)
+    expect(validateTenantSlug('admin')).not.toBe(true)
+    expect(validateTenantSlug('Le Bistrot')).not.toBe(true)
+    expect(validateTenantSlug('-bad')).not.toBe(true)
+  })
+})
+
+describe('output escaping', () => {
+  it('escapes guest input in emails', () => {
+    const { html } = customerEmail('confirmed', { name: '<img src=x onerror=alert(1)>', day: '2026-11-20', time: '19:30', partySize: 2, locale: 'fr' }, 'Bistrot', 'https://x.test/?a=1&b=2')
+    expect(html).not.toContain('<img')
+    expect(html).toContain('&lt;img')
+    expect(html).toContain('a=1&amp;b=2')
+    expect(escapeHtml(`"'&`)).toBe('&quot;&#39;&amp;')
+  })
+  it('cannot close the JSON-LD script tag', () => {
+    expect(jsonLd({ name: '</script><script>alert(1)</script>' })).not.toContain('</script>')
+  })
+})
+
+describe('rate limit', () => {
+  it('allows max calls per window, then blocks until it slides', () => {
+    const key = `t-${Math.random()}`
+    expect([1, 2, 3].map(() => allow(key, 3, 1000, 0))).toEqual([true, true, true])
+    expect(allow(key, 3, 1000, 500)).toBe(false)
+    expect(allow(key, 3, 1000, 1001)).toBe(true)
+  })
+})
+
+describe('first account bootstrap', () => {
+  const run = (totalDocs: number, operation: 'create' | 'update' = 'create') => {
+    const updates: unknown[] = []
+    const req = {
+      payload: {
+        count: async () => ({ totalDocs }),
+        update: async (args: { data: unknown }) => (updates.push(args.data), { id: 1, isSuperAdmin: true }),
+      },
+    }
+    return firstUserIsSuperAdmin({ doc: { id: 1, isSuperAdmin: false }, operation, req } as never).then(() => updates)
+  }
+  it('promotes only the very first account', async () => {
+    expect(await run(1)).toEqual([{ isSuperAdmin: true }])
+    expect(await run(2)).toEqual([])
+    expect(await run(1, 'update')).toEqual([])
+  })
+})
