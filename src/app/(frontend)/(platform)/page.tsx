@@ -2,13 +2,12 @@ import config from '@payload-config'
 import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { getPayload } from 'payload'
-import type { CSSProperties } from 'react'
 
 import { MediaImage } from '@/components/MediaImage'
 import { getMessages } from '@/i18n/messages'
-import { brandInk } from '@/lib/contrast'
 import { headingFont } from '@/lib/fonts'
 import { asMedia, cityOf } from '@/lib/site'
+import { brandVars } from '@/lib/theme'
 
 // Queries the database: render on request, not at `next build` (the CI build has no database).
 export const dynamic = 'force-dynamic'
@@ -34,7 +33,7 @@ export default async function PlatformHome() {
             const cover = asMedia(s.cover)
             const brand = s.primaryColor ?? '#7c2d12'
             return (
-              <li key={s.id} className={`group relative ${headingFont(s.font).variable}`} style={{ '--brand-ink': brandInk(brand, '#f6f1e9') } as CSSProperties}>
+              <li key={s.id} className={`brand-scope group relative ${headingFont(s.font).variable}`} style={brandVars(brand)}>
                 <div className="overflow-hidden rounded-[1.75rem] bg-night">
                   {cover ? (
                     <MediaImage

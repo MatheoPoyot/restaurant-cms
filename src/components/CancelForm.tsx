@@ -20,7 +20,7 @@ export function CancelForm({ token, question, t }: { token: string; question: st
     <form action={action} className="space-y-8">
       <input type="hidden" name="token" value={token} />
       <p className="text-xl leading-relaxed">{question}</p>
-      <button type="submit" className="btn w-full bg-danger text-white sm:w-auto" disabled={pending} aria-busy={pending}>
+      <button type="submit" className="btn w-full bg-danger text-paper sm:w-auto" disabled={pending} aria-busy={pending}>
         {pending ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : null}
         {t.button}
       </button>

@@ -67,6 +67,19 @@ test.describe('on a phone', () => {
   })
 })
 
+test.describe('in dark mode', () => {
+  test.use({ colorScheme: 'dark' })
+
+  test('the site switches to the dark palette and keeps the footer readable', async ({ page }) => {
+    await page.goto(`${base}/sakura-ramen/fr`)
+    const color = (selector: string, prop: 'backgroundColor' | 'color') =>
+      page.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], prop)
+    expect(await color('body', 'backgroundColor')).toBe('rgb(22, 19, 16)')
+    expect(await color('body', 'color')).toBe('rgb(241, 233, 222)')
+    expect(await color('footer', 'color')).toBe('rgb(246, 241, 233)')
+  })
+})
+
 test('the guest cancels from the signed link in the email', async ({ page }) => {
   const { getPayload } = await import('payload')
   const { default: config } = await import('../../src/payload.config')

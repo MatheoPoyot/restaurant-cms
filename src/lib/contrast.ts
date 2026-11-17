@@ -28,11 +28,12 @@ export const mix = (a: string, b: string, amount: number): string => {
 }
 
 /**
- * The brand color as text on `background`: darkened just enough to reach WCAG AA (4.5:1),
- * whatever color the restaurant picked.
+ * The brand color as text on `background`: darkened (light background) or lightened (dark background)
+ * just enough to reach WCAG AA (4.5:1), whatever color the restaurant picked.
  */
 export const brandInk = (brand: string, background: string): string => {
+  const target = luminance(background) < 0.5 ? '#ffffff' : '#000000'
   let color = brand
-  for (let step = 1; contrastRatio(color, background) < 4.5 && step <= 10; step++) color = mix(brand, '#000000', step / 10)
+  for (let step = 1; contrastRatio(color, background) < 4.5 && step <= 10; step++) color = mix(brand, target, step / 10)
   return color
 }

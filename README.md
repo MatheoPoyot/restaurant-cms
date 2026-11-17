@@ -33,6 +33,8 @@ chaude, filets fins, rubriques numérotées automatiquement (« N° 01 »), poin
   parmi Playfair Display, Fraunces, Cormorant, DM Serif Display, Bricolage Grotesque ; texte en Karla.
 - **Utile** : badge « Ouvert / Fermé · ouvre à 19:00 » calculé depuis les horaires, raccourcis Appeler /
   Itinéraire, créneaux groupés par service, erreurs de formulaire au champ près + récapitulatif focalisé.
+- **Mode sombre** : suit le réglage du système (mêmes tons chauds, contrastes revérifiés) ; la couleur
+  de marque est éclaircie automatiquement pour rester lisible sur fond sombre.
 - **Sobriété** : animations d'apparition en CSS pur (scroll-driven), désactivées si l'utilisateur
   préfère réduire les animations ; icônes SVG Lucide ; images pré-générées en webp (pas de traitement à
   la volée sur le VPS).

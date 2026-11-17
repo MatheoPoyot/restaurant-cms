@@ -1,22 +1,26 @@
 import type { Metadata, Viewport } from 'next'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { BookingBar } from '@/components/site/BookingBar'
 import { OpenStatus } from '@/components/site/OpenStatus'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteHeader } from '@/components/site/SiteHeader'
-import { brandInk, readableTextColor } from '@/lib/contrast'
 import { bodyFont, headingFont } from '@/lib/fonts'
 import { asMedia, getSite, statusText } from '@/lib/site'
+import { brandVars, PAPER, PAPER_DARK } from '@/lib/theme'
 
 import '../../styles.css'
-
-const PAPER = '#f6f1e9'
 
 type Params = Promise<{ tenant: string; locale: string }>
 
 // viewport-fit=cover exposes the safe-area insets used by the bottom booking bar.
-export const viewport: Viewport = { themeColor: PAPER, viewportFit: 'cover' }
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: PAPER },
+    { media: '(prefers-color-scheme: dark)', color: PAPER_DARK },
+  ],
+  viewportFit: 'cover',
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { tenant, locale } = await params
@@ -46,17 +50,11 @@ export default async function SiteLayout({ children, params }: { children: React
     )
   }
 
-  const brand = site.settings.primaryColor ?? '#7c2d12'
-  const theme = {
-    '--brand': brand,
-    '--brand-contrast': readableTextColor(brand),
-    '--brand-ink': brandInk(brand, PAPER),
-  } as CSSProperties
   const booking = site.settings.reservations?.enabled
 
   return (
     <html lang={site.locale} className={`${bodyFont.variable} ${headingFont(site.settings.font).variable}`}>
-      <body style={theme} className="flex min-h-dvh flex-col bg-paper font-sans text-ink">
+      <body style={brandVars(site.settings.primaryColor ?? '#7c2d12')} className="brand-scope flex min-h-dvh flex-col bg-paper font-sans text-ink">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"

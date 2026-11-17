@@ -95,7 +95,7 @@ export function BookingForm({ tenant, locale, day, partySize, groups, t, siteKey
       <input type="hidden" name="partySize" value={partySize} />
 
       {state.status === 'error' ? (
-        <div ref={summary} tabIndex={-1} role="alert" className="rounded-2xl border border-danger/40 bg-red-50 p-5 text-ink">
+        <div ref={summary} tabIndex={-1} role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 p-5 text-ink">
           <p className="flex items-center gap-2 font-semibold text-danger">
             <CircleAlert aria-hidden className="size-5 shrink-0" />
             {invalid.size ? t.errorSummary : t.errors[state.error]}
@@ -169,7 +169,7 @@ export function BookingForm({ tenant, locale, day, partySize, groups, t, siteKey
 
       {siteKey ? (
         <>
-          <div className="cf-turnstile min-h-[65px]" data-sitekey={siteKey} data-language={locale} data-theme="light" />
+          <div className="cf-turnstile min-h-[65px]" data-sitekey={siteKey} data-language={locale} data-theme="auto" />
           <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
         </>
       ) : null}

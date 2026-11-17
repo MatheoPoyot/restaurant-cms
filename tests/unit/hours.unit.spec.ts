@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { brandInk, contrastRatio, mix } from '@/lib/contrast'
 import { openingStatus } from '@/lib/hours'
+import { brandVars, PAPER_DARK } from '@/lib/theme'
 
 const services = [
   { days: ['tue', 'wed', 'thu', 'fri', 'sat'] as const, opens: '12:00', closes: '14:30' },
@@ -34,6 +35,13 @@ describe('brand ink', () => {
   it('keeps dark brand colors and darkens light ones to reach AA on paper', () => {
     expect(brandInk('#7c2d12', paper)).toBe('#7c2d12')
     for (const light of ['#facc15', '#22d3ee', '#f472b6', '#ffffff']) expect(contrastRatio(brandInk(light, paper), paper)).toBeGreaterThanOrEqual(4.5)
+  })
+  it('lightens brand colors on the dark paper, with readable text on the lifted button', () => {
+    for (const dark of ['#7c2d12', '#1e3a8a', '#000000']) {
+      const vars = brandVars(dark) as Record<string, string>
+      expect(contrastRatio(vars['--brand-ink-dark'], PAPER_DARK)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(vars['--brand-dark'], vars['--brand-contrast-dark'])).toBeGreaterThanOrEqual(4.5)
+    }
   })
   it('mixes colors', () => {
     expect(mix('#ffffff', '#000000', 0.5)).toBe('#808080')

@@ -61,7 +61,7 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
 
       <section
         // Phones: hero + pinned booking bar fill exactly one screen, so nothing hides behind the bar.
-        className={`on-dark relative isolate flex items-end overflow-hidden bg-night text-paper sm:min-h-[38rem] lg:min-h-[46rem] ${booking ? 'min-h-[calc(100svh-4rem-5.25rem)]' : 'min-h-[calc(100svh-4rem)]'}`}
+        className={`on-dark relative isolate flex items-end overflow-hidden bg-night text-cream sm:min-h-[38rem] lg:min-h-[46rem] ${booking ? 'min-h-[calc(100svh-4rem-5.25rem)]' : 'min-h-[calc(100svh-4rem)]'}`}
       >
         {cover ? (
           <MediaImage media={cover} size="hero" sizes="100vw" priority className="absolute inset-0 -z-20 size-full object-cover" />
@@ -69,9 +69,9 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/60 to-night/10" />
         <div aria-hidden className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-night/85 via-night/45 to-transparent lg:block" />
         <div className="container-site pt-28 pb-10 sm:pb-16 lg:pb-20">
-          {kicker ? <p className="kicker text-paper/80">{kicker}</p> : null}
+          {kicker ? <p className="kicker text-cream/80">{kicker}</p> : null}
           <h1 className="mt-4 text-[clamp(3.25rem,15vw,9rem)] leading-[0.88]">{site.tenant.name}</h1>
-          {s.tagline ? <p className="mt-5 max-w-xl text-lg text-paper/90 sm:text-xl">{s.tagline}</p> : null}
+          {s.tagline ? <p className="mt-5 max-w-xl text-lg text-cream/90 sm:text-xl">{s.tagline}</p> : null}
           <OpenStatus status={statusText(site, now)} className="mt-6 text-[0.9375rem]" />
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {/* On phones the pinned bottom bar is the booking CTA: one primary action per screen. */}

@@ -11,16 +11,16 @@ export function SiteFooter({ site }: { site: Site }) {
   const linkClass = 'inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline'
 
   return (
-    <footer className="site-footer on-dark mt-24 bg-night text-paper">
+    <footer className="site-footer on-dark mt-24 bg-night text-cream dark:border-t dark:border-line">
       <div className="container-site py-14 lg:py-20">
         <p className="font-display text-[clamp(2.75rem,11vw,6rem)] leading-[0.95]">{tenant.name}</p>
         {s.cuisine || cityOf(s.address) ? (
-          <p className="kicker mt-4 text-paper/70">{[s.cuisine, cityOf(s.address)].filter(Boolean).join(' · ')}</p>
+          <p className="kicker mt-4 text-cream/70">{[s.cuisine, cityOf(s.address)].filter(Boolean).join(' · ')}</p>
         ) : null}
 
         <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           <section aria-labelledby="footer-contact">
-            <h2 id="footer-contact" className="kicker font-sans text-paper/60">
+            <h2 id="footer-contact" className="kicker font-sans text-cream/60">
               {t.info.contact}
             </h2>
             <ul className="mt-4 space-y-1">
@@ -54,7 +54,7 @@ export function SiteFooter({ site }: { site: Site }) {
           </section>
 
           <section aria-labelledby="footer-hours">
-            <h2 id="footer-hours" className="kicker font-sans text-paper/60">
+            <h2 id="footer-hours" className="kicker font-sans text-cream/60">
               {t.info.hours}
             </h2>
             <OpenStatus status={statusText(site)} className="mt-4" />
@@ -66,7 +66,7 @@ export function SiteFooter({ site }: { site: Site }) {
           </section>
 
           <nav aria-labelledby="footer-nav">
-            <h2 id="footer-nav" className="kicker font-sans text-paper/60">
+            <h2 id="footer-nav" className="kicker font-sans text-cream/60">
               {t.mainNav}
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6">
@@ -81,7 +81,7 @@ export function SiteFooter({ site }: { site: Site }) {
           </nav>
         </div>
 
-        <p className="mt-14 border-t border-paper/15 pt-6 text-sm text-paper/70">
+        <p className="mt-14 border-t border-cream/15 pt-6 text-sm text-cream/70">
           © {new Date().getFullYear()} {tenant.name}
         </p>
       </div>
