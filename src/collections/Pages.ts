@@ -2,7 +2,7 @@ import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { slugField } from 'payload'
 import { text } from 'payload/shared'
 
-import { editorContentAccess, enforceTenantRole, publishedInActiveTenant } from '@/access/roles'
+import { editorContentAccess, enforceTenantRole, hiddenBelow, publishedInActiveTenant } from '@/access/roles'
 
 // Pages live at /<restaurant>/<locale>/<slug>, next to these built-in routes.
 export const RESERVED_PAGE_SLUGS = ['menu', 'book', 'news', 'info']
@@ -10,7 +10,7 @@ export const RESERVED_PAGE_SLUGS = ['menu', 'book', 'news', 'info']
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'Page', plural: 'Pages' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'slug', 'showInNav', '_status'] },
+  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'title', defaultColumns: ['title', 'slug', 'showInNav', '_status'] },
   defaultSort: 'order',
   access: editorContentAccess(publishedInActiveTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

@@ -1,13 +1,13 @@
 import type { CollectionConfig } from 'payload'
 
-import { activeTenant, editorContentAccess, enforceTenantRole } from '@/access/roles'
+import { activeTenant, editorContentAccess, enforceTenantRole, hiddenBelow } from '@/access/roles'
 import { WEEKDAYS } from '@/fields/options'
 import { validateTime } from '@/fields/validators'
 
 export const Menus: CollectionConfig = {
   slug: 'menus',
   labels: { singular: 'Carte', plural: 'Cartes' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'order', 'updatedAt'] },
+  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'title', defaultColumns: ['title', 'order', 'updatedAt'] },
   defaultSort: 'order',
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { activeTenant, editorContentAccess, enforceTenantRole } from '@/access/roles'
+import { activeTenant, editorContentAccess, enforceTenantRole, hiddenBelow } from '@/access/roles'
 import { ALLERGENS, DIETS } from '@/fields/options'
 
 const priceFields = [
@@ -12,7 +12,7 @@ const priceFields = [
 export const Dishes: CollectionConfig = {
   slug: 'dishes',
   labels: { singular: 'Plat', plural: 'Plats' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'available', 'updatedAt'] },
+  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'name', defaultColumns: ['name', 'available', 'updatedAt'] },
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },
   fields: [

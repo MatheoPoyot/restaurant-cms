@@ -2,11 +2,12 @@ import path from 'path'
 
 import type { CollectionConfig } from 'payload'
 
-import { activeTenant, editorContentAccess, enforceTenantRole } from '@/access/roles'
+import { activeTenant, editorContentAccess, enforceTenantRole, hiddenBelow } from '@/access/roles'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Image', plural: 'Images' },
+  admin: { hidden: hiddenBelow('editor') },
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },
   upload: {

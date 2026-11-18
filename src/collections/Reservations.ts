@@ -1,6 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig, Endpoint } from 'payload'
 
-import { enforceTenantRole, relId, tenantCreate, tenantRead, tenantWrite } from '@/access/roles'
+import { enforceTenantRole, hiddenBelow, relId, tenantCreate, tenantRead, tenantWrite } from '@/access/roles'
 import { customerEmail, staffEmail, type CustomerEmailKind } from '@/email/reservationEmail'
 import { validateDay, validatePhone, validateTime } from '@/fields/validators'
 import { LOCALE_LABELS, LOCALES } from '@/i18n/locales'
@@ -112,6 +112,7 @@ export const Reservations: CollectionConfig = {
   slug: 'reservations',
   labels: { singular: 'Réservation', plural: 'Réservations' },
   admin: {
+    hidden: hiddenBelow('staff'),
     useAsTitle: 'name',
     defaultColumns: ['day', 'time', 'name', 'partySize', 'status'],
     listSearchableFields: ['name', 'email', 'phone'],

@@ -1,6 +1,6 @@
 import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 
-import { isSuperAdmin, relId } from '@/access/roles'
+import { hiddenBelow, isSuperAdmin, relId } from '@/access/roles'
 
 // Restaurants are served at /<slug>, so a slug must never shadow an app route or a root file.
 export const RESERVED_TENANT_SLUGS = [
@@ -62,7 +62,7 @@ const cleanupBeforeDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
 export const Tenants: CollectionConfig = {
   slug: 'tenants',
   labels: { singular: 'Restaurant', plural: 'Restaurants' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'slug', 'status'] },
+  admin: { hidden: hiddenBelow('super-admin'), useAsTitle: 'name', defaultColumns: ['name', 'slug', 'status'] },
   access: {
     // Logged-in users are further limited to their own restaurants by the multi-tenant plugin.
     read: ({ req: { user } }) => (user ? true : { status: { equals: 'active' } }),

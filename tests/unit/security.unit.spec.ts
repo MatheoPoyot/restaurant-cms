@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { changedTenantIds, firstUserIsSuperAdmin } from '@/collections/Users'
+import { hiddenBelow } from '@/access/roles'
 import { validateTenantSlug } from '@/collections/Tenants'
 import { customerEmail, escapeHtml } from '@/email/reservationEmail'
 import { validatePhone, validateTime } from '@/fields/validators'
@@ -89,5 +90,22 @@ describe('first account bootstrap', () => {
     expect(await run(1)).toEqual([{ isSuperAdmin: true }])
     expect(await run(2)).toEqual([])
     expect(await run(1, 'update')).toEqual([])
+  })
+})
+
+describe('admin sidebar per role', () => {
+  const user = (role?: 'owner' | 'editor' | 'staff', isSuperAdmin = false) => ({
+    user: { id: 1, isSuperAdmin, tenants: role ? [{ tenant: 1, role }] : [] },
+  })
+  it('shows each collection only to the roles that work with it', () => {
+    const visible = (min: Parameters<typeof hiddenBelow>[0], u: ReturnType<typeof user>) => !hiddenBelow(min)(u)
+    expect(visible('staff', user('staff'))).toBe(true) // reservations
+    expect(visible('editor', user('staff'))).toBe(false) // dishes, menus, media…
+    expect(visible('editor', user('editor'))).toBe(true)
+    expect(visible('owner', user('editor'))).toBe(false) // settings, team
+    expect(visible('owner', user('owner'))).toBe(true)
+    expect(visible('super-admin', user('owner'))).toBe(false) // restaurants
+    expect(visible('super-admin', user(undefined, true))).toBe(true)
+    expect(visible('staff', user())).toBe(false) // account without any restaurant
   })
 })

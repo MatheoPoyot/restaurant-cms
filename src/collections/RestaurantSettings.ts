@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 
 import type { CollectionConfig, FieldAccess } from 'payload'
 
-import { activeTenant, enforceTenantRole, isSuperAdmin, relId, tenantCreate, tenantRead, tenantsWithRole, tenantWrite } from '@/access/roles'
+import { activeTenant, enforceTenantRole, hiddenBelow, isSuperAdmin, relId, tenantCreate, tenantRead, tenantsWithRole, tenantWrite } from '@/access/roles'
 import { FONTS, WEEKDAYS } from '@/fields/options'
 import { validateDay, validateHexColor, validateTime, validateTimezone } from '@/fields/validators'
 import { LOCALE_LABELS, LOCALES } from '@/i18n/locales'
@@ -18,7 +18,7 @@ const staffOnly: FieldAccess = ({ req: { user } }) => Boolean(user)
 export const RestaurantSettings: CollectionConfig = {
   slug: 'restaurant-settings',
   labels: { singular: 'Réglages du restaurant', plural: 'Réglages du restaurant' },
-  admin: { useAsTitle: 'tagline' },
+  admin: { hidden: hiddenBelow('owner'), useAsTitle: 'tagline' },
   access: {
     read: tenantRead(activeTenant),
     create: tenantCreate('owner'),

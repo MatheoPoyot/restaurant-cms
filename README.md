@@ -143,6 +143,11 @@ un propriétaire ne gère que les comptes de ses restaurants et ne peut rattache
 | Voir / confirmer / saisir des réservations | ✅ | ✅ | ✅ | ✅ |
 | Supprimer une réservation | ✅ | ✅ | | |
 
+Le menu latéral et le tableau de bord de l'admin n'affichent que les sections utiles à chaque rôle
+(`hiddenBelow` dans `src/access/roles.ts`) : le personnel de salle ne voit que les réservations, l'éditeur
+le contenu et les réservations, le propriétaire en plus les réglages et son équipe. C'est un filtre
+d'affichage ; la sécurité reste assurée par les règles d'accès (une URL tapée à la main renvoie 404).
+
 ## Ajouter un champ ou une collection
 
 1. Modifier ou créer le fichier dans `src/collections/` (et l'ajouter à `payload.config.ts` si nouveau ;

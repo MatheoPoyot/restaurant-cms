@@ -7,7 +7,7 @@ import type {
 } from 'payload'
 import { Forbidden } from 'payload'
 
-import { isSuperAdmin, relId, ROLES, tenantsWithRole } from '@/access/roles'
+import { hiddenBelow, isSuperAdmin, relId, ROLES, tenantsWithRole } from '@/access/roles'
 import type { User } from '@/payload-types'
 
 type TenantRow = NonNullable<User['tenants']>[number]
@@ -89,7 +89,7 @@ export const firstUserIsSuperAdmin: CollectionAfterChangeHook<User> = async ({ d
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Utilisateur', plural: 'Utilisateurs' },
-  admin: { useAsTitle: 'email', defaultColumns: ['email', 'name', 'tenants'] },
+  admin: { hidden: hiddenBelow('owner'), useAsTitle: 'email', defaultColumns: ['email', 'name', 'tenants'] },
   auth: {
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000,

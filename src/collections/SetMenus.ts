@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
 
-import { activeTenant, editorContentAccess, enforceTenantRole } from '@/access/roles'
+import { activeTenant, editorContentAccess, enforceTenantRole, hiddenBelow } from '@/access/roles'
 import { validateDay } from '@/fields/validators'
 
 export const SetMenus: CollectionConfig = {
   slug: 'set-menus',
   labels: { singular: 'Formule', plural: 'Formules' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'price', 'validUntil'] },
+  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'name', defaultColumns: ['name', 'price', 'validUntil'] },
   defaultSort: 'order',
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

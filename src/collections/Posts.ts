@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
-import { editorContentAccess, enforceTenantRole, publishedInActiveTenant } from '@/access/roles'
+import { editorContentAccess, enforceTenantRole, hiddenBelow, publishedInActiveTenant } from '@/access/roles'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Actu / événement', plural: 'Actus & événements' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedAt', '_status'] },
+  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedAt', '_status'] },
   defaultSort: '-publishedAt',
   access: editorContentAccess(publishedInActiveTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

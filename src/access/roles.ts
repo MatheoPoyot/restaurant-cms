@@ -78,3 +78,16 @@ export const editorContentAccess = (publicWhere: Where | false) => ({
   update: tenantWrite('editor'),
   delete: tenantWrite('editor'),
 })
+
+/**
+ * Admin sidebar and dashboard: show a collection only to users who work with it, i.e. who have at
+ * least `min` in some restaurant (super-admins see everything). Display only: the access rules above
+ * still decide what can be read or written, through the admin and the API alike.
+ */
+export const hiddenBelow =
+  (min: Role | 'super-admin') =>
+  ({ user }: { user: unknown }): boolean => {
+    const u = user as User | null
+    if (isSuperAdmin(u)) return false
+    return min === 'super-admin' || tenantsWithRole(u, min).length === 0
+  }
