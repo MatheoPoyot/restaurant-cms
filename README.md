@@ -18,7 +18,19 @@ Projet portfolio : 3 restaurants fictifs, déployé sur un petit VPS (1 Go de RA
 - **Site public** : accueil, carte, réservation, actus & événements, infos pratiques (horaires, plan
   OpenStreetMap, galerie), pages libres. 5 langues (FR, EN, ES, DE, IT), chaque restaurant choisit les
   siennes. Thème personnalisable (logo, couleur, police). SEO : métadonnées, sitemap, schema.org.
-- **Anti-spam** : Cloudflare Turnstile + honeypot + limite de requêtes par IP.
+- **Anti-spam** : Cloudflare Turnstile + honeypot + limite de requêtes par IP (stockée en base).
+
+Ajouts de la v2 :
+
+- **En salle** : écran « Service du jour » pensé pour le téléphone (`/admin/service`) avec les statuts
+  Arrivé / Absent, plat épuisé en un geste (personnel de salle compris), statistiques pour les
+  propriétaires (`/admin/stats`).
+- **Clients** : modifier sa réservation depuis le lien de l'email ; liste d'attente en mode automatique
+  (la place libérée est gardée 30 min pour une personne à la fois) ; QR code de table et carte imprimable.
+- **Site** : 5 thèmes (carte imprimée, minimal, street food, gastronomique sombre, brasserie rétro),
+  aperçu en direct des actus et pages dans l'admin, actus paginées, services qui finissent après minuit.
+- **Production** : accessibilité (axe) et Lighthouse en CI, déploiement automatique en SSH avec retour
+  arrière si la nouvelle version ne répond pas, surveillance de `/api/health`.
 
 ## Design du site public
 
@@ -190,15 +202,16 @@ d'affichage ; la sécurité reste assurée par les règles d'accès (une URL tap
 
 ## Déploiement
 
-Voir [docs/deploy.md](docs/deploy.md) : GitHub Actions construit l'image Docker, le VPS ne fait que la
-télécharger et la lancer derrière Nginx.
+Voir [docs/deploy.md](docs/deploy.md) : GitHub Actions construit l'image Docker puis lance
+`docker/deploy.sh` sur le VPS en SSH, avec une clé qui ne peut rien faire d'autre. Le VPS ne fait que
+télécharger l'image et la lancer derrière Nginx, et revient à la précédente si elle ne répond pas.
 
 ## Limites connues
 
 Les raccourcis assumés sont marqués `shortcut:` dans le code :
 
-- La limite de requêtes est en mémoire (un seul processus) : à déplacer vers Postgres/Redis si
-  l'application tourne un jour sur plusieurs instances.
-- Les services qui passent minuit ne sont pas gérés (les découper en deux).
-- La page Actualités affiche les 30 dernières sans pagination.
-- L'admin propose les 5 langues à tous les restaurants ; seul le site public se limite aux langues activées.
+- Les statistiques sont calculées en JavaScript : passer à un `GROUP BY` SQL si un restaurant dépasse
+  quelques dizaines de milliers de réservations par période.
+- La surveillance tourne toutes les heures (quota de minutes GitHub d'un dépôt privé).
+- La limite de requêtes n'est pas atomique : deux requêtes simultanées peuvent prendre la dernière place,
+  sans conséquence contre le spam.

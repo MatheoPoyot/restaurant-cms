@@ -1,4 +1,5 @@
 import type { Weekday } from '@/fields/options'
+import { crossesMidnight } from '@/lib/hours'
 import { HOLDS_TABLE } from '@/reservations/create'
 import { weekdayOf } from '@/reservations/slots'
 
@@ -20,7 +21,8 @@ export function groupByService<T extends Booking>(reservations: T[], services: S
   const groups = todays.map((s) => ({ label: s.label, opens: s.opens, closes: s.closes, reservations: [] as T[] }))
   const other = { label: otherLabel, reservations: [] as T[] }
   for (const r of [...reservations].sort((a, b) => a.time.localeCompare(b.time))) {
-    ;(groups.find((g) => g.opens <= r.time && r.time <= g.closes) ?? other).reservations.push(r)
+    // Bookings start on the service's own day (last seating is before midnight), so a late service has no upper bound.
+    ;(groups.find((g) => g.opens <= r.time && (crossesMidnight(g) || r.time <= g.closes)) ?? other).reservations.push(r)
   }
   return [...groups, other]
     .filter((g) => g.reservations.length)

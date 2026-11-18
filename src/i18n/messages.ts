@@ -114,7 +114,7 @@ const fr = {
     invalid: 'Ce lien est invalide ou la réservation est déjà annulée.',
     tooLate: 'Cette réservation est passée et ne peut plus être annulée.',
   },
-  news: { title: 'Actualités & événements', empty: 'Pas encore de nouvelles.', event: 'Événement' },
+  news: { title: 'Actualités & événements', empty: 'Pas encore de nouvelles.', event: 'Événement', pages: 'Pages des actualités', newer: 'Plus récentes', older: 'Plus anciennes', pageOf: 'Page {page} sur {total}' },
   info: {
     today: 'Aujourd\'hui',
     title: 'Infos pratiques',
@@ -254,7 +254,7 @@ const en: Messages = {
     invalid: 'This link is invalid or the booking is already cancelled.',
     tooLate: 'This booking is in the past and can no longer be cancelled.',
   },
-  news: { title: 'News & events', empty: 'No news yet.', event: 'Event' },
+  news: { title: 'News & events', empty: 'No news yet.', event: 'Event', pages: 'News pages', newer: 'Newer', older: 'Older', pageOf: 'Page {page} of {total}' },
   info: {
     today: 'Today',
     title: 'Visit us', hours: 'Opening hours', closedDay: 'Closed', closures: 'Exceptional closures',
@@ -386,7 +386,7 @@ const es: Messages = {
     invalid: 'Este enlace no es válido o la reserva ya está cancelada.',
     tooLate: 'Esta reserva ya ha pasado y no se puede cancelar.',
   },
-  news: { title: 'Noticias y eventos', empty: 'Todavía no hay noticias.', event: 'Evento' },
+  news: { title: 'Noticias y eventos', empty: 'Todavía no hay noticias.', event: 'Evento', pages: 'Páginas de noticias', newer: 'Más recientes', older: 'Más antiguas', pageOf: 'Página {page} de {total}' },
   info: {
     today: 'Hoy',
     title: 'Información', hours: 'Horario', closedDay: 'Cerrado', closures: 'Cierres excepcionales',
@@ -519,7 +519,7 @@ const de: Messages = {
     invalid: 'Dieser Link ist ungültig oder die Reservierung wurde bereits storniert.',
     tooLate: 'Diese Reservierung liegt in der Vergangenheit und kann nicht mehr storniert werden.',
   },
-  news: { title: 'Neuigkeiten & Veranstaltungen', empty: 'Noch keine Neuigkeiten.', event: 'Veranstaltung' },
+  news: { title: 'Neuigkeiten & Veranstaltungen', empty: 'Noch keine Neuigkeiten.', event: 'Veranstaltung', pages: 'Seiten der Neuigkeiten', newer: 'Neuere', older: 'Ältere', pageOf: 'Seite {page} von {total}' },
   info: {
     today: 'Heute',
     title: 'Anfahrt & Infos', hours: 'Öffnungszeiten', closedDay: 'Geschlossen', closures: 'Sonderschließungen',
@@ -652,7 +652,7 @@ const it: Messages = {
     invalid: 'Questo link non è valido o la prenotazione è già annullata.',
     tooLate: 'Questa prenotazione è passata e non può più essere annullata.',
   },
-  news: { title: 'Novità ed eventi', empty: 'Ancora nessuna novità.', event: 'Evento' },
+  news: { title: 'Novità ed eventi', empty: 'Ancora nessuna novità.', event: 'Evento', pages: 'Pagine delle novità', newer: 'Più recenti', older: 'Meno recenti', pageOf: 'Pagina {page} di {total}' },
   info: {
     today: 'Oggi',
     title: 'Info', hours: 'Orari di apertura', closedDay: 'Chiuso', closures: 'Chiusure straordinarie',

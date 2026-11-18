@@ -4,7 +4,7 @@ import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { activeTenant, enforceTenantRole, hiddenBelow, isSuperAdmin, relId, tenantCreate, tenantRead, tenantsWithRole, tenantWrite } from '@/access/roles'
 import { FONTS, THEMES, WEEKDAYS } from '@/fields/options'
-import { validateDay, validateHexColor, validateTime, validateTimezone } from '@/fields/validators'
+import { validateCloses, validateDay, validateHexColor, validateLastSeating, validateTime, validateTimezone } from '@/fields/validators'
 import { LOCALE_LABELS, LOCALES } from '@/i18n/locales'
 import type { User } from '@/payload-types'
 
@@ -120,8 +120,15 @@ export const RestaurantSettings: CollectionConfig = {
                   type: 'row',
                   fields: [
                     { name: 'opens', label: 'Ouverture', type: 'text', required: true, validate: validateTime },
-                    { name: 'lastSeating', label: 'Dernière réservation', type: 'text', required: true, validate: validateTime },
-                    { name: 'closes', label: 'Fermeture', type: 'text', required: true, validate: validateTime },
+                    { name: 'lastSeating', label: 'Dernière réservation', type: 'text', required: true, validate: validateLastSeating },
+                    {
+                      name: 'closes',
+                      label: 'Fermeture',
+                      type: 'text',
+                      required: true,
+                      validate: validateCloses,
+                      admin: { description: 'Avant l’ouverture = le lendemain (ex. 19:00 → 01:00).' },
+                    },
                   ],
                 },
               ],

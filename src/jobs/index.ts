@@ -2,6 +2,7 @@ import type { JobsConfig, TaskConfig } from 'payload'
 
 import { isSuperAdmin, relId } from '@/access/roles'
 import { customerEmail } from '@/email/reservationEmail'
+import { RATE_LIMIT_PREFIX } from '@/lib/rateLimit'
 import type { User } from '@/payload-types'
 import { loadTenantContext, manageUrl } from '@/reservations/context'
 import { findActiveTenant } from '@/reservations/create'
@@ -60,6 +61,8 @@ const anonymizeReservations: TaskConfig<{ input: object; output: { anonymized: n
     // Waitlist requests are useless (and personal data) once their day is over.
     const yesterday = new Date(Date.now() - 24 * 3_600_000).toISOString().slice(0, 10)
     await req.payload.delete({ collection: 'waitlist', where: { day: { less_than: yesterday } }, req })
+    // Rate-limit entries hold IP addresses and only matter for 10 minutes.
+    await req.payload.db.deleteMany({ collection: 'payload-kv', where: { key: { like: RATE_LIMIT_PREFIX } }, req })
     return { output: { anonymized: result.docs.length } }
   },
 }

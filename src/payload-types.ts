@@ -233,6 +233,9 @@ export interface RestaurantSetting {
         days: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[];
         opens: string;
         lastSeating: string;
+        /**
+         * Avant l’ouverture = le lendemain (ex. 19:00 → 01:00).
+         */
         closes: string;
         id?: string | null;
       }[]

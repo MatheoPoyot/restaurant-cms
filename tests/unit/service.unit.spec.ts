@@ -21,6 +21,10 @@ describe('groupByService (Wednesday 2026-11-18)', () => {
       { label: 'Hors service', reservations: [r('16:00', 2)], covers: 2 },
     ])
   })
+  it('puts a late booking in a service that closes after midnight', () => {
+    const late = [{ label: 'Nuit', days: ['wed' as const], opens: '19:00', closes: '01:00' }]
+    expect(groupByService([r('23:45', 2)], late, '2026-11-18', 'Hors service').map((g) => g.label)).toEqual(['Nuit'])
+  })
   it('counts only covers that will sit down', () => {
     expect(coversOf([r('12:00', 2, 'pending'), r('12:00', 3, 'seated'), r('12:00', 4, 'no-show'), r('12:00', 5, 'declined')])).toBe(5)
   })

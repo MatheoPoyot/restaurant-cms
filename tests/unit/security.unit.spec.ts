@@ -1,3 +1,4 @@
+import { inMemoryKVAdapter } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { changedTenantIds, firstUserIsSuperAdmin } from '@/collections/Users'
@@ -72,11 +73,13 @@ describe('output escaping', () => {
 })
 
 describe('rate limit', () => {
-  it('allows max calls per window, then blocks until it slides', () => {
+  it('allows max calls per window, then blocks until it slides', async () => {
+    const kv = inMemoryKVAdapter().init({} as never)
     const key = `t-${Math.random()}`
-    expect([1, 2, 3].map(() => allow(key, 3, 1000, 0))).toEqual([true, true, true])
-    expect(allow(key, 3, 1000, 500)).toBe(false)
-    expect(allow(key, 3, 1000, 1001)).toBe(true)
+    for (let i = 0; i < 3; i++) expect(await allow(kv, key, 3, 1000, 0)).toBe(true)
+    expect(await allow(kv, key, 3, 1000, 500)).toBe(false)
+    expect(await allow(kv, key, 3, 1000, 1001)).toBe(true)
+    expect(await kv.keys()).toEqual([`rl:${key}`])
   })
 })
 

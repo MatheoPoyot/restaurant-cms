@@ -45,8 +45,8 @@ export const addDays = (day: string, n: number): string => {
 export const weekdayOf = (day: string): Weekday => WEEKDAY_BY_INDEX[new Date(`${day}T12:00:00Z`).getUTCDay()]
 
 /**
- * Bookable start times (HH:MM) for `day`, before any capacity check.
- * shortcut: services crossing midnight are not supported, split them in two if ever needed.
+ * Bookable start times (HH:MM) for `day`, before any capacity check. The last seating is validated to be on
+ * the opening day, so a service that closes after midnight still only books on its own day.
  */
 export function slotsForDay(day: string, rules: ReservationRules, now = new Date()): string[] {
   const today = dayInZone(now, rules.timezone)

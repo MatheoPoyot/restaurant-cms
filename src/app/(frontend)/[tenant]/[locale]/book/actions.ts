@@ -35,7 +35,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  */
 async function guardPublicForm(form: FormData, scope: string): Promise<'rateLimit' | 'captcha' | null> {
   const ip = (await headers()).get('x-real-ip') ?? 'unknown'
-  if (!allow(`${scope}:${ip}`, 5, 10 * 60_000)) return 'rateLimit'
+  const { kv } = await getPayload({ config })
+  if (!(await allow(kv, `${scope}:${ip}`, 5, 10 * 60_000))) return 'rateLimit'
   if (!(await verifyTurnstile(form.get('cf-turnstile-response'), ip))) return 'captcha'
   return null
 }
@@ -133,9 +134,9 @@ export async function modifyBooking(_prev: ModifyState, form: FormData): Promise
   const partySize = Number(field(form, 'partySize', 3))
   if (!/^\d{2}:\d{2}$/.test(time)) return fail('time')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(partySize) || partySize < 1 || partySize > 50) return fail('invalid')
-  if (!allow(`manage:${id}`, 10, 10 * 60_000)) return fail('rateLimit')
 
   const payload = await getPayload({ config })
+  if (!(await allow(payload.kv, `manage:${id}`, 10, 10 * 60_000))) return fail('rateLimit')
   // Server rights are fine here: the signed token proves the visitor received this booking's email.
   const reservation = await payload.findByID({ collection: 'reservations', id, depth: 0, disableErrors: true })
   const booking = reservation && (await findActiveTenant(payload, relId(reservation.tenant)!))

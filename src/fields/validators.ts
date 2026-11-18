@@ -8,6 +8,25 @@ const check =
 
 export const validateTime = check((v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v), 'Format HH:MM (ex. 19:30).')
 
+type ServiceTimes = { siblingData: { opens?: string; closes?: string } }
+
+/** Closing time: may be earlier than the opening for a service that ends after midnight, never equal. */
+export const validateCloses = (value: unknown, args: ServiceTimes & { required?: boolean }): true | string => {
+  const format = validateTime(value, args)
+  if (format !== true) return format
+  return value === args.siblingData.opens ? 'La fermeture doit différer de l’ouverture.' : true
+}
+
+/** Last seating: on the opening day, between the opening and the closing (or midnight if it closes the next day). */
+export const validateLastSeating = (value: unknown, args: ServiceTimes & { required?: boolean }): true | string => {
+  const format = validateTime(value, args)
+  if (format !== true || typeof value !== 'string') return format
+  const { opens, closes } = args.siblingData
+  if (opens && value < opens) return 'Doit être après l’ouverture, le même jour (même si le service finit après minuit).'
+  if (opens && closes && closes > opens && value > closes) return 'Doit être avant la fermeture.'
+  return true
+}
+
 export const validateDay = check(
   (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)),
   'Format AAAA-MM-JJ.',

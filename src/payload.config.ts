@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
+import { getTenantFromCookie } from '@payloadcms/plugin-multi-tenant/utilities'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { en } from '@payloadcms/translations/languages/en'
@@ -74,6 +75,22 @@ export default buildConfig({
     locales: LOCALES.map((code) => ({ code, label: LOCALE_LABELS[code] })),
     defaultLocale: 'fr',
     fallback: true,
+    // The admin only offers the languages of the restaurant picked in the sidebar; the super-admin keeps all.
+    // Not a security boundary: a restaurant's languages are public on its site anyway.
+    filterAvailableLocales: async ({ locales, req }) => {
+      const tenant = getTenantFromCookie(req.headers, 'number')
+      if (!req.user || isSuperAdmin(req.user as User) || typeof tenant !== 'number') return locales
+      const { docs } = await req.payload.find({
+        collection: 'restaurant-settings',
+        where: { tenant: { equals: tenant } },
+        select: { enabledLocales: true },
+        limit: 1,
+        depth: 0,
+        req,
+      })
+      const enabled: string[] = docs[0]?.enabledLocales ?? []
+      return enabled.length ? locales.filter((l) => enabled.includes(l.code)) : locales
+    },
   },
   i18n: { supportedLanguages: { fr, en }, fallbackLanguage: 'fr' },
   // The site reads data through the Local API and the admin uses REST: GraphQL would only add attack surface.
