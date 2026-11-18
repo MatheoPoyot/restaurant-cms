@@ -2,6 +2,7 @@ import { Info } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { PrintButton } from '@/components/PrintButton'
 import { DishRow } from '@/components/site/DishRow'
 import { formatDay, formatPrice, weekdayName } from '@/lib/format'
 import { jsonLd } from '@/lib/jsonLd'
@@ -57,10 +58,13 @@ export default async function MenuPage({ params }: Props) {
           <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-ink" />
           {t.menu.allergenNotice}
         </p>
+        <div className="mt-6">
+          <PrintButton label={t.qr.printMenu} />
+        </div>
       </header>
 
       {anchors.length > 1 ? (
-        <nav aria-label={t.menu.title} className="sticky top-16 z-20 border-y border-line bg-paper/95">
+        <nav aria-label={t.menu.title} className="sticky top-16 z-20 border-y border-line bg-paper/95 print:hidden">
           <ul className="container-site flex snap-x gap-2 overflow-x-auto py-3 [scrollbar-width:none]">
             {anchors.map((a) => (
               <li key={a.id} className="snap-start">

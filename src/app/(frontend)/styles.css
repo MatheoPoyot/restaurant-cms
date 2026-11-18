@@ -206,6 +206,35 @@
   }
 }
 
+/* Printing (menu, QR table card): ink on white, site chrome removed, nothing cut across pages. */
+@media print {
+  :root {
+    color-scheme: light;
+    --color-paper: #ffffff;
+    --color-surface: #ffffff;
+    --color-ink: #000000;
+    --color-ink-soft: #333333;
+    --color-line: #cccccc;
+  }
+  body {
+    background-image: none;
+  }
+  body > header,
+  .site-footer,
+  #booking-bar,
+  a[href='#main'] {
+    display: none !important;
+  }
+  .reveal {
+    animation: none !important;
+  }
+  section,
+  li,
+  .ticket {
+    break-inside: avoid;
+  }
+}
+
 /* Entrance on scroll, no JavaScript: only where supported and when motion is welcome. */
 @keyframes reveal {
   from {

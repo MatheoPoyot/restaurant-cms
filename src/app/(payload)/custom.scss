@@ -466,3 +466,16 @@ html[data-theme='dark'] .stats {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.service__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

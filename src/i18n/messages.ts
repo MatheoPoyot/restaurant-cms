@@ -81,6 +81,7 @@ const fr = {
       server: 'Une erreur est survenue. Réessayez ou appelez le restaurant.',
     },
   },
+  qr: { title: 'Chevalet de table', scan: 'Scannez pour voir la carte', print: 'Imprimer', printMenu: 'Imprimer la carte' },
   waitlist: {
     title: 'Liste d’attente',
     intro: 'Complet à l’horaire souhaité ? Laissez vos coordonnées : si une place se libère, nous vous la gardons 30 minutes.',
@@ -220,6 +221,7 @@ const en: Messages = {
       server: 'Something went wrong. Please try again or call the restaurant.',
     },
   },
+  qr: { title: 'Table card', scan: 'Scan to see the menu', print: 'Print', printMenu: 'Print the menu' },
   waitlist: {
     title: 'Waiting list',
     intro: 'Fully booked at that time? Leave your details: if a table frees up, we hold it for you for 30 minutes.',
@@ -351,6 +353,7 @@ const es: Messages = {
       server: 'Se ha producido un error. Inténtelo de nuevo o llame al restaurante.',
     },
   },
+  qr: { title: 'Tarjeta de mesa', scan: 'Escanee para ver la carta', print: 'Imprimir', printMenu: 'Imprimir la carta' },
   waitlist: {
     title: 'Lista de espera',
     intro: '¿Completo a esa hora? Déjenos sus datos: si se libera una mesa, se la guardamos 30 minutos.',
@@ -483,6 +486,7 @@ const de: Messages = {
       server: 'Ein Fehler ist aufgetreten. Bitte erneut versuchen oder das Restaurant anrufen.',
     },
   },
+  qr: { title: 'Tischaufsteller', scan: 'Scannen, um die Speisekarte zu sehen', print: 'Drucken', printMenu: 'Speisekarte drucken' },
   waitlist: {
     title: 'Warteliste',
     intro: 'Zu dieser Uhrzeit ausgebucht? Hinterlassen Sie Ihre Daten: Wird ein Tisch frei, halten wir ihn 30 Minuten für Sie.',
@@ -615,6 +619,7 @@ const it: Messages = {
       server: 'Si è verificato un errore. Riprova o chiama il ristorante.',
     },
   },
+  qr: { title: 'Segnaposto da tavolo', scan: 'Scansiona per vedere il menù', print: 'Stampa', printMenu: 'Stampa il menù' },
   waitlist: {
     title: 'Lista d’attesa',
     intro: 'Tutto esaurito a quell’ora? Lasciaci i tuoi dati: se si libera un tavolo, te lo teniamo per 30 minuti.',

@@ -159,6 +159,14 @@ export async function ServiceView(props: AdminViewServerProps) {
       <header className="service__header">
         <p className="service__kicker">{tenant.name}</p>
         <h1>Service du jour</h1>
+        <p className="service__links">
+          <a href={`/${tenant.slug}/${settings?.defaultLocale ?? 'fr'}/menu/qr`} target="_blank" rel="noopener">
+            Imprimer le QR code des tables ↗
+          </a>
+          <a href={`/${tenant.slug}/${settings?.defaultLocale ?? 'fr'}/menu`} target="_blank" rel="noopener">
+            Carte imprimable ↗
+          </a>
+        </p>
         <nav className="service__days" aria-label="Jour">
           <Link href={href({ day: addDays(day, -1) })} aria-label="Jour précédent">
             ←
