@@ -1,4 +1,10 @@
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig, Endpoint } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+  Endpoint,
+} from 'payload'
 
 import { enforceTenantRole, hiddenBelow, relId, tenantCreate, tenantRead, tenantWrite } from '@/access/roles'
 import { customerEmail, staffEmail, type CustomerEmailKind } from '@/email/reservationEmail'
@@ -7,6 +13,7 @@ import { LOCALE_LABELS, LOCALES } from '@/i18n/locales'
 import type { Reservation } from '@/payload-types'
 import { loadTenantContext, manageUrl, serverUrl } from '@/reservations/context'
 import { buildIcs } from '@/reservations/ics'
+import { HOLDS_TABLE } from '@/reservations/create'
 import { zonedToUtc } from '@/reservations/slots'
 
 const DAY_MS = 24 * 3_600_000
@@ -63,6 +70,25 @@ const sendEmails: CollectionAfterChangeHook<Reservation> = async ({ doc, previou
     req.payload.logger.error({ err, reservation: doc.id }, 'Reservation email failed')
   }
   return doc
+}
+
+const holdsTable = (status?: string | null) => (HOLDS_TABLE as readonly string[]).includes(status ?? '')
+const offerSeats = (r: Pick<Reservation, 'tenant' | 'day' | 'time'>, req: Parameters<CollectionAfterDeleteHook>[0]['req']) =>
+  req.payload.jobs.queue({ task: 'offerWaitlist', input: { tenant: relId(r.tenant)!, day: r.day, time: r.time }, req })
+
+/**
+ * Seats freed at a slot (cancelled, declined, no-show, moved or fewer covers) go to the waitlist.
+ * Queued in the same transaction, so the job only runs once the change is committed and visible.
+ */
+const releaseSeats: CollectionAfterChangeHook<Reservation> = async ({ doc, previousDoc, operation, req }) => {
+  if (operation !== 'update' || !previousDoc || !holdsTable(previousDoc.status)) return doc
+  const moved = doc.day !== previousDoc.day || doc.time !== previousDoc.time
+  if (!holdsTable(doc.status) || moved || doc.partySize < previousDoc.partySize) await offerSeats(previousDoc, req)
+  return doc
+}
+
+const releaseSeatsOnDelete: CollectionAfterDeleteHook<Reservation> = async ({ doc, req }) => {
+  if (holdsTable(doc.status)) await offerSeats(doc, req)
 }
 
 /** Secret calendar feed: GET /api/reservations/ical?token=... */
@@ -130,7 +156,8 @@ export const Reservations: CollectionConfig = {
   endpoints: [icalEndpoint],
   hooks: {
     beforeChange: [enforceTenantRole('staff'), computeTimes],
-    afterChange: [sendEmails],
+    afterChange: [sendEmails, releaseSeats],
+    afterDelete: [releaseSeatsOnDelete],
   },
   fields: [
     {

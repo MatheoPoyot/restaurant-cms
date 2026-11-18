@@ -23,6 +23,7 @@ export const validateTenantSlug = (value: unknown): true | string => {
 
 /** Collections whose documents belong to one restaurant (multi-tenant plugin), in safe deletion order. */
 export const TENANT_SCOPED = [
+  'waitlist', // references reservations: deleted first
   'reservations',
   'posts',
   'pages',

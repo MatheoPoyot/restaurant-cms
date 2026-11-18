@@ -44,7 +44,7 @@ export async function bookingOptions(site: Site, query: BookingQuery, defaults: 
   if (date) {
     const times = slotsForDay(date, slotRules)
     const auto = rules.mode === 'auto'
-    const covers = auto ? await coversByTime(site.payload, site.tenant.id, date, undefined, excludeId) : new Map<string, number>()
+    const covers = auto ? await coversByTime(site.payload, site.tenant.id, date, undefined, { reservation: excludeId }) : new Map<string, number>()
     groups = (settings.services ?? [])
       .filter((s) => s.days.includes(weekdayOf(date)))
       .sort((a, b) => a.opens.localeCompare(b.opens))

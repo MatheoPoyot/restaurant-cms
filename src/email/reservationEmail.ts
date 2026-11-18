@@ -58,3 +58,20 @@ export function staffEmail(
     ].join('\n'),
   }
 }
+
+/** Waitlist offer: a table freed up and is held for this guest (see src/reservations/waitlist.ts). */
+export function offerEmail(entry: ReservationLike, restaurant: string, claimUrl: string) {
+  const locale: Locale = isLocale(entry.locale) ? entry.locale : 'fr'
+  const m = getMessages(locale).email
+  const vars = { name: escapeHtml(entry.name), date: formatDay(entry.day, locale, 'full'), time: entry.time, partySize: entry.partySize }
+  return {
+    subject: format(m.offer.subject, { restaurant }),
+    html: [
+      `<p>${format(m.greeting, vars)}</p>`,
+      `<p>${m.offer.body}</p>`,
+      `<p><strong>${format(m.details, vars)}</strong></p>`,
+      `<p><a href="${escapeHtml(claimUrl)}">${m.offer.link}</a></p>`,
+      `<p>${escapeHtml(restaurant)}</p>`,
+    ].join('\n'),
+  }
+}

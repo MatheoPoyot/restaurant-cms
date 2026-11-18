@@ -12,7 +12,8 @@ import { allow } from '@/lib/rateLimit'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { relId } from '@/access/roles'
 import { createOnlineReservation, findActiveTenant, modifyOnlineReservation, ReservationError } from '@/reservations/create'
-import { verifyCancelToken } from '@/reservations/token'
+import { verifyCancelToken, verifyClaimToken } from '@/reservations/token'
+import { claimOffer, joinWaitlist } from '@/reservations/waitlist'
 
 export type BookingValues = { name: string; email: string; phone: string; notes: string; time: string }
 export type BookingField = keyof Messages['book']['fieldErrors']
@@ -27,6 +28,17 @@ const field = (form: FormData, key: string, max: number): string => {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/**
+ * Anti-abuse checks shared by the public forms: rate limit per IP, then Turnstile.
+ * X-Real-IP is set by Nginx; the app port only listens on 127.0.0.1, so clients cannot forge it.
+ */
+async function guardPublicForm(form: FormData, scope: string): Promise<'rateLimit' | 'captcha' | null> {
+  const ip = (await headers()).get('x-real-ip') ?? 'unknown'
+  if (!allow(`${scope}:${ip}`, 5, 10 * 60_000)) return 'rateLimit'
+  if (!(await verifyTurnstile(form.get('cf-turnstile-response'), ip))) return 'captcha'
+  return null
+}
 
 /** Public booking form. Everything in `form` is untrusted, including the hidden fields. */
 export async function submitBooking(_prev: BookingState, form: FormData): Promise<BookingState> {
@@ -58,10 +70,8 @@ export async function submitBooking(_prev: BookingState, form: FormData): Promis
     isLocale(locale) && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isInteger(partySize) && partySize >= 1 && partySize <= 50
   if (!valid) return fail('invalid')
 
-  // X-Real-IP is set by Nginx; the app port only listens on 127.0.0.1, so clients cannot forge it.
-  const ip = (await headers()).get('x-real-ip') ?? 'unknown'
-  if (!allow(`booking:${ip}`, 5, 10 * 60_000)) return fail('rateLimit')
-  if (!(await verifyTurnstile(form.get('cf-turnstile-response'), ip))) return fail('captcha')
+  const blocked = await guardPublicForm(form, 'booking')
+  if (blocked) return fail(blocked)
 
   const payload = await getPayload({ config })
   const booking = await findActiveTenant(payload, field(form, 'tenant', 100))
@@ -139,5 +149,69 @@ export async function modifyBooking(_prev: ModifyState, form: FormData): Promise
     if (err instanceof ReservationError) return fail(err.code)
     payload.logger.error({ err }, 'Booking change failed')
     return fail('server')
+  }
+}
+
+export type WaitlistField = 'name' | 'email' | 'time'
+export type WaitlistState =
+  | { status: 'idle' }
+  | { status: 'success' }
+  | { status: 'error'; error: keyof Messages['book']['errors']; fields?: WaitlistField[]; values: { name: string; email: string; time: string } }
+
+/** "Tell me if a table frees up" on a full slot (automatic mode only). Same protections as booking. */
+export async function joinWaitlistAction(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
+  const values = { name: field(form, 'name', 100), email: field(form, 'email', 254), time: field(form, 'time', 5) }
+  const fail = (error: keyof Messages['book']['errors'], fields?: WaitlistField[]): WaitlistState => ({ status: 'error', error, fields, values })
+  if (field(form, 'website', 200)) return { status: 'success' } // honeypot
+
+  const fields: WaitlistField[] = []
+  if (!values.name) fields.push('name')
+  if (!EMAIL.test(values.email)) fields.push('email')
+  if (!/^\d{2}:\d{2}$/.test(values.time)) fields.push('time')
+  if (fields.length) return fail('invalid', fields)
+
+  const locale = field(form, 'locale', 5)
+  const day = field(form, 'day', 10)
+  const partySize = Number(field(form, 'partySize', 3))
+  if (!isLocale(locale) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(partySize) || partySize < 1 || partySize > 50) return fail('invalid')
+  const blocked = await guardPublicForm(form, 'waitlist')
+  if (blocked) return fail(blocked)
+
+  const payload = await getPayload({ config })
+  const booking = await findActiveTenant(payload, field(form, 'tenant', 100))
+  if (!booking) return fail('closed')
+  try {
+    await joinWaitlist(payload, booking, { day, time: values.time, partySize, name: values.name, email: values.email, locale })
+    return { status: 'success' }
+  } catch (err) {
+    if (err instanceof ReservationError) return fail(err.code === 'locked' ? 'server' : err.code)
+    payload.logger.error({ err }, 'Waitlist join failed')
+    return fail('server')
+  }
+}
+
+export type ClaimState = { status: 'idle' } | { status: 'success'; recap: string } | { status: 'error'; error: 'locked' | 'slot' | 'server' }
+
+/** Confirms a held waitlist offer from the signed link in the offer email. */
+export async function claimAction(_prev: ClaimState, form: FormData): Promise<ClaimState> {
+  const id = verifyClaimToken(form.get('token'))
+  if (!id) return { status: 'error', error: 'locked' }
+  const payload = await getPayload({ config })
+  const entry = await payload.findByID({ collection: 'waitlist', id, depth: 0, disableErrors: true })
+  const booking = entry && (await findActiveTenant(payload, relId(entry.tenant)!))
+  if (!entry || !booking) return { status: 'error', error: 'locked' }
+  try {
+    const reservation = await claimOffer(payload, booking, id)
+    const locale = isLocale(reservation.locale) ? reservation.locale : 'fr'
+    const recap = format(getMessages(locale).email.details, {
+      partySize: reservation.partySize,
+      date: formatDay(reservation.day, locale, 'full'),
+      time: reservation.time,
+    })
+    return { status: 'success', recap }
+  } catch (err) {
+    if (err instanceof ReservationError) return { status: 'error', error: err.code === 'slot' ? 'slot' : 'locked' }
+    payload.logger.error({ err }, 'Waitlist claim failed')
+    return { status: 'error', error: 'server' }
   }
 }

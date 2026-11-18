@@ -116,11 +116,21 @@ export async function ServiceView({ initPageResult, params, searchParams }: Admi
     })
     const groups = groupByService(reservations, settings?.services ?? [], day, 'Hors service')
     const pending = reservations.filter((r) => r.status === 'pending').length
+    const { totalDocs: waiting } = await payload.count({
+      collection: 'waitlist',
+      where: { tenant: { equals: tenantId }, day: { equals: day }, status: { in: ['waiting', 'offered'] } },
+      ...asUser,
+    })
     content = (
       <>
         <p className="service__summary">
           <strong>{coversOf(reservations)} couverts</strong> · {reservations.length} réservation(s)
           {pending ? <span className="service__pill" data-tone="warning">{pending} à confirmer</span> : null}
+          {waiting ? (
+            <Link href="/admin/collections/waitlist" className="service__pill">
+              {waiting} en liste d’attente
+            </Link>
+          ) : null}
         </p>
         {groups.length ? null : <p className="service__empty">Aucune réservation ce jour-là.</p>}
         {groups.map((group) => (

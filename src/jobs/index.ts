@@ -4,6 +4,8 @@ import { isSuperAdmin, relId } from '@/access/roles'
 import { customerEmail } from '@/email/reservationEmail'
 import type { User } from '@/payload-types'
 import { loadTenantContext, manageUrl } from '@/reservations/context'
+import { findActiveTenant } from '@/reservations/create'
+import { offerNext } from '@/reservations/waitlist'
 
 const RETENTION_DAYS = 365
 
@@ -55,14 +57,56 @@ const anonymizeReservations: TaskConfig<{ input: object; output: { anonymized: n
       context: { skipEmails: true },
       req,
     })
+    // Waitlist requests are useless (and personal data) once their day is over.
+    const yesterday = new Date(Date.now() - 24 * 3_600_000).toISOString().slice(0, 10)
+    await req.payload.delete({ collection: 'waitlist', where: { day: { less_than: yesterday } }, req })
     return { output: { anonymized: result.docs.length } }
+  },
+}
+
+/** Queued when seats free up at a slot: offers them to waiting guests, oldest first, as long as they fit. */
+const offerWaitlist: TaskConfig<{
+  input: { tenant: number; day: string; time: string }
+  output: { offered: number }
+}> = {
+  slug: 'offerWaitlist',
+  inputSchema: [
+    { name: 'tenant', type: 'number', required: true },
+    { name: 'day', type: 'text', required: true },
+    { name: 'time', type: 'text', required: true },
+  ],
+  outputSchema: [{ name: 'offered', type: 'number', required: true }],
+  retries: 2,
+  handler: async ({ input, req }) => {
+    const booking = await findActiveTenant(req.payload, input.tenant)
+    let offered = 0
+    while (booking && offered < 20 && (await offerNext(req.payload, booking, input.day, input.time))) offered++
+    return { output: { offered } }
+  },
+}
+
+/** Every 5 minutes: offers nobody claimed in time expire, and their seats go to the next guest. */
+const expireWaitlistOffers: TaskConfig<{ input: object; output: { expired: number } }> = {
+  slug: 'expireWaitlistOffers',
+  schedule: [{ cron: '0 */5 * * * *', queue: 'default' }],
+  handler: async ({ req }) => {
+    const { docs } = await req.payload.update({
+      collection: 'waitlist',
+      where: { status: { equals: 'offered' }, offerExpiresAt: { less_than_equal: new Date().toISOString() } },
+      data: { status: 'expired' },
+      depth: 0,
+      req,
+    })
+    const slots = new Map(docs.map((e) => [`${relId(e.tenant)}|${e.day}|${e.time}`, { tenant: relId(e.tenant)!, day: e.day, time: e.time }]))
+    for (const input of slots.values()) await req.payload.jobs.queue({ task: 'offerWaitlist', input, req })
+    return { output: { expired: docs.length } }
   },
 }
 
 const superAdminOnly = ({ req }: { req: { user?: unknown } }) => isSuperAdmin(req.user as User)
 
 export const jobs: JobsConfig = {
-  tasks: [sendReminders, anonymizeReservations],
+  tasks: [sendReminders, anonymizeReservations, offerWaitlist, expireWaitlistOffers],
   // The app runs as a single long-lived process on the VPS, so jobs run in-process (no worker).
   autoRun: [{ cron: '0 * * * * *', queue: 'default' }],
   shouldAutoRun: () => process.env.DISABLE_JOBS !== 'true',

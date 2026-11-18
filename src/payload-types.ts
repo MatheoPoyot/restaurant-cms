@@ -77,6 +77,7 @@ export interface Config {
     posts: Post;
     pages: Page;
     reservations: Reservation;
+    waitlist: Waitlist;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,6 +96,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     reservations: ReservationsSelect<false> | ReservationsSelect<true>;
+    waitlist: WaitlistSelect<false> | WaitlistSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -125,6 +127,8 @@ export interface Config {
     tasks: {
       sendReminders: TaskSendReminders;
       anonymizeReservations: TaskAnonymizeReservations;
+      offerWaitlist: TaskOfferWaitlist;
+      expireWaitlistOffers: TaskExpireWaitlistOffers;
       inline: {
         input: unknown;
         output: unknown;
@@ -516,6 +520,25 @@ export interface Reservation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waitlist".
+ */
+export interface Waitlist {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  day: string;
+  time: string;
+  partySize: number;
+  status: 'waiting' | 'offered' | 'booked' | 'expired' | 'cancelled';
+  name: string;
+  email: string;
+  locale?: ('fr' | 'en' | 'es' | 'de' | 'it') | null;
+  offerExpiresAt?: string | null;
+  reservation?: (number | null) | Reservation;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -583,7 +606,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'sendReminders' | 'anonymizeReservations';
+        taskSlug: 'inline' | 'sendReminders' | 'anonymizeReservations' | 'offerWaitlist' | 'expireWaitlistOffers';
         taskID: string;
         input?:
           | {
@@ -616,7 +639,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'sendReminders' | 'anonymizeReservations') | null;
+  taskSlug?: ('inline' | 'sendReminders' | 'anonymizeReservations' | 'offerWaitlist' | 'expireWaitlistOffers') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -678,6 +701,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reservations';
         value: number | Reservation;
+      } | null)
+    | ({
+        relationTo: 'waitlist';
+        value: number | Waitlist;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1021,6 +1048,24 @@ export interface ReservationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waitlist_select".
+ */
+export interface WaitlistSelect<T extends boolean = true> {
+  tenant?: T;
+  day?: T;
+  time?: T;
+  partySize?: T;
+  status?: T;
+  name?: T;
+  email?: T;
+  locale?: T;
+  offerExpiresAt?: T;
+  reservation?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1142,6 +1187,28 @@ export interface TaskSendReminders {
  * via the `definition` "TaskAnonymizeReservations".
  */
 export interface TaskAnonymizeReservations {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskOfferWaitlist".
+ */
+export interface TaskOfferWaitlist {
+  input: {
+    tenant: number;
+    day: string;
+    time: string;
+  };
+  output: {
+    offered: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskExpireWaitlistOffers".
+ */
+export interface TaskExpireWaitlistOffers {
   input?: unknown;
   output?: unknown;
 }

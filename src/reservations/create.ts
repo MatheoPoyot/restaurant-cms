@@ -1,5 +1,5 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 
 import type { Locale } from '@/i18n/locales'
 import type { Reservation, RestaurantSetting, Tenant } from '@/payload-types'
@@ -24,9 +24,9 @@ export class ReservationError extends Error {
   }
 }
 
-type TransactionReq = { transactionID: number | string }
+export type TransactionReq = { transactionID: number | string }
 
-type Booking = { tenant: Tenant; settings: RestaurantSetting }
+export type Booking = { tenant: Tenant; settings: RestaurantSetting }
 
 /** Active restaurant by public slug or id, with its settings (server rights). */
 export async function findActiveTenant(payload: Payload, slugOrId: string | number): Promise<Booking | null> {
@@ -50,29 +50,44 @@ export async function findActiveTenant(payload: Payload, slugOrId: string | numb
 /** Statuses that occupy seats: guests who arrived still sit at their table. */
 export const HOLDS_TABLE = ['pending', 'confirmed', 'seated'] as const
 
-/** Covers already booked per start time for one day; `excludeId` leaves a booking being changed out. */
+/**
+ * Seats taken per start time for one day: bookings that hold a table, plus waitlist offers still
+ * being held for someone. `exclude` leaves out a booking being changed or an offer being claimed.
+ */
 export async function coversByTime(
   payload: Payload,
   tenantId: number,
   day: string,
   req?: Partial<TransactionReq>,
-  excludeId?: number,
+  exclude: { reservation?: number; offer?: number } = {},
 ) {
-  const { docs } = await payload.find({
-    collection: 'reservations',
-    where: {
-      tenant: { equals: tenantId },
-      day: { equals: day },
-      status: { in: [...HOLDS_TABLE] },
-      ...(excludeId === undefined ? {} : { id: { not_equals: excludeId } }),
-    },
-    select: { time: true, partySize: true },
-    pagination: false,
-    depth: 0,
-    req,
-  })
+  const notId = (id?: number): Where => (id === undefined ? {} : { id: { not_equals: id } })
+  const [{ docs: bookings }, { docs: offers }] = await Promise.all([
+    payload.find({
+      collection: 'reservations',
+      where: { tenant: { equals: tenantId }, day: { equals: day }, status: { in: [...HOLDS_TABLE] }, ...notId(exclude.reservation) },
+      select: { time: true, partySize: true },
+      pagination: false,
+      depth: 0,
+      req,
+    }),
+    payload.find({
+      collection: 'waitlist',
+      where: {
+        tenant: { equals: tenantId },
+        day: { equals: day },
+        status: { equals: 'offered' },
+        offerExpiresAt: { greater_than: new Date().toISOString() },
+        ...notId(exclude.offer),
+      },
+      select: { time: true, partySize: true },
+      pagination: false,
+      depth: 0,
+      req,
+    }),
+  ])
   const covers = new Map<string, number>()
-  for (const r of docs) covers.set(r.time, (covers.get(r.time) ?? 0) + r.partySize)
+  for (const r of [...bookings, ...offers]) covers.set(r.time, (covers.get(r.time) ?? 0) + r.partySize)
   return covers
 }
 
@@ -113,7 +128,7 @@ export function assertBookable(settings: RestaurantSetting, slot: Slot, now: Dat
 
 /** Automatic mode only: the slot still has room for `slot.partySize` (call inside withSlotLock). */
 async function assertCapacity(payload: Payload, booking: Booking, slot: Slot, req: TransactionReq, excludeId?: number) {
-  const taken = (await coversByTime(payload, booking.tenant.id, slot.day, req, excludeId)).get(slot.time) ?? 0
+  const taken = (await coversByTime(payload, booking.tenant.id, slot.day, req, { reservation: excludeId })).get(slot.time) ?? 0
   if (taken + slot.partySize > (booking.settings.reservations?.capacityPerSlot ?? 0)) throw new ReservationError('slot')
 }
 

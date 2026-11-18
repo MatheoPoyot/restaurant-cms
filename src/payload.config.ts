@@ -22,6 +22,7 @@ import { RestaurantSettings } from './collections/RestaurantSettings'
 import { SetMenus } from './collections/SetMenus'
 import { TENANT_SCOPED, Tenants } from './collections/Tenants'
 import { tenantRoleField, Users } from './collections/Users'
+import { Waitlist } from './collections/Waitlist'
 import { LOCALE_LABELS, LOCALES } from './i18n/locales'
 import { jobs } from './jobs'
 import { migrations } from './migrations'
@@ -56,7 +57,7 @@ export default buildConfig({
     },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Tenants, Users, RestaurantSettings, Media, Dishes, Menus, SetMenus, Posts, Pages, Reservations],
+  collections: [Tenants, Users, RestaurantSettings, Media, Dishes, Menus, SetMenus, Posts, Pages, Reservations, Waitlist],
   editor: lexicalEditor(),
   localization: {
     locales: LOCALES.map((code) => ({ code, label: LOCALE_LABELS[code] })),

@@ -9,7 +9,7 @@ import { jsonLd } from '@/lib/jsonLd'
 import { allow } from '@/lib/rateLimit'
 
 process.env.PAYLOAD_SECRET ||= 'unit-test-secret'
-const { cancelToken, verifyCancelToken } = await import('@/reservations/token')
+const { cancelToken, claimToken, verifyCancelToken, verifyClaimToken } = await import('@/reservations/token')
 
 describe('cancel token', () => {
   it('round-trips and rejects tampering', () => {
@@ -20,6 +20,11 @@ describe('cancel token', () => {
     expect(verifyCancelToken(`42.${sig.slice(0, -1)}A`)).toBeNull()
     expect(verifyCancelToken('42')).toBeNull()
     expect(verifyCancelToken(undefined)).toBeNull()
+  })
+  it('keeps purposes apart: a cancel link cannot claim a waitlist offer', () => {
+    expect(verifyClaimToken(claimToken(7))).toBe(7)
+    expect(verifyClaimToken(cancelToken(7))).toBeNull()
+    expect(verifyCancelToken(claimToken(7))).toBeNull()
   })
 })
 

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { BookingForm } from '@/components/BookingForm'
 import { ChosenSummary } from '@/components/booking/ChosenSummary'
 import { DatePartyPicker } from '@/components/booking/DatePartyPicker'
+import { WaitlistForm } from '@/components/booking/WaitlistForm'
 import { OpenStatus } from '@/components/site/OpenStatus'
 import { getSite, statusText, telHref } from '@/lib/site'
 import { bookingOptions } from '@/reservations/options'
@@ -47,6 +48,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const query = await searchParams
   const options = await bookingOptions(site, query)
   const { date, guests, groups, hasFreeSlot } = options
+  const fullTimes = groups.flatMap((g) => g.slots.filter((s) => s.full).map((s) => s.time))
   const step = date ? 2 : 1
 
   return (
@@ -89,6 +91,19 @@ export default async function BookPage({ params, searchParams }: Props) {
             </Link>
           </p>
         )
+      ) : null}
+
+      {date && fullTimes.length ? (
+        <WaitlistForm
+          key={`waitlist-${date}-${guests}`}
+          tenant={site.tenant.slug}
+          locale={site.locale}
+          day={date}
+          partySize={guests}
+          fullTimes={fullTimes}
+          t={{ book: t.book, waitlist: t.waitlist }}
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+        />
       ) : null}
 
       <p className="mt-10 text-sm text-ink-soft">

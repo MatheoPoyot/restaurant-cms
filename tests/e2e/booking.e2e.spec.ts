@@ -28,7 +28,7 @@ test('a visitor books a table and the booking is confirmed (automatic mode)', as
   await page.getByRole('textbox', { name: /^Nom/ }).fill('E2E Guest')
   await page.getByRole('textbox', { name: /^Email/ }).fill(email)
   // Wait for Turnstile to drop its token into the form.
-  await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue('', { timeout: 15_000 })
+  await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue('', { timeout: 30_000 }) // Cloudflare can be slow
   await page.getByRole('button', { name: 'Envoyer la réservation' }).click()
 
   await expect(page.getByRole('status')).toContainText('réservation est confirmée')
