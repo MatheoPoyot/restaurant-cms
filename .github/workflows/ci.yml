@@ -59,10 +59,56 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-  image:
+  quality:
+    # Lighthouse on the production build (mobile emulation): perf, accessibility, best practices, SEO.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: restaurant
+          POSTGRES_PASSWORD: restaurant
+          POSTGRES_DB: restaurant
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U restaurant" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://restaurant:restaurant@127.0.0.1:5432/restaurant
+      PAYLOAD_SECRET: ci-only-secret-not-used-anywhere-else
+      SERVER_URL: http://localhost:3000
+      SEED_ON_INIT: 'true'
+      SEED_PASSWORD: ci-demo-password
+      DISABLE_JOBS: 'true'
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Start the production server (migrations + demo seed on first request)
+        run: |
+          pnpm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:3000/pizzeria-nonna/fr > /dev/null
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.15.1 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: |
+            lighthouse-report
+            server.log
+          retention-days: 7
+
     # Only main builds the image the VPS pulls.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: test
+    needs: [test, quality]
     runs-on: ubuntu-latest
     permissions:
       contents: read

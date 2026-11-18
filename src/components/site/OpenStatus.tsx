@@ -8,7 +8,7 @@ export function OpenStatus({ status, className = '' }: { status: { open: boolean
       />
       <span>
         <span className="font-semibold">{status.label}</span>
-        {status.detail ? <span className="opacity-85"> · {status.detail}</span> : null}
+        {status.detail ? <span> · {status.detail}</span> : null}
       </span>
     </p>
   )

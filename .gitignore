@@ -48,3 +48,9 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Lighthouse CI
+/lighthouse-report/
+/.lighthouseci/
+# chrome-launcher under WSL writes its temp profile to a literal Windows path in the cwd
+/C:*
