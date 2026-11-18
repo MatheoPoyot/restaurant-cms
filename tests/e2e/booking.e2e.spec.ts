@@ -101,7 +101,35 @@ test('the guest cancels from the signed link in the email', async ({ page }) => 
   expect((await payload.findByID({ collection: 'reservations', id: docs[0].id })).status).toBe('cancelled')
 
   await page.goto(`${base}/pizzeria-nonna/fr/book/cancel?token=${cancelToken(docs[0].id)}`)
-  await expect(page.getByText('invalide ou la réservation est déjà annulée')).toBeVisible()
+  await expect(page.getByRole('status')).toContainText('Votre réservation est annulée')
+})
+
+test('the guest changes the time from the link in the email', async ({ page }) => {
+  const { getPayload } = await import('payload')
+  const { default: config } = await import('../../src/payload.config')
+  const { cancelToken } = await import('../../src/reservations/token')
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({ collection: 'tenants', where: { slug: { equals: 'pizzeria-nonna' } }, limit: 1 })
+  const booking = await payload.create({
+    collection: 'reservations',
+    data: { tenant: docs[0].id, day, time: '20:00', partySize: 2, name: 'Change E2E', email: 'change@example.test', status: 'confirmed', source: 'online' },
+    context: { skipEmails: true },
+  })
+  const token = cancelToken(booking.id)
+
+  // Old "cancel" links now land on the manage page.
+  await page.goto(`${base}/pizzeria-nonna/fr/book/cancel?token=${token}`)
+  await expect(page).toHaveURL(/\/book\/manage\?token=/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gérer ma réservation')
+
+  await page.locator('summary', { hasText: 'Autre date' }).click()
+  await page.locator('#other').fill(day)
+  await page.getByRole('button', { name: 'Voir les horaires disponibles' }).click()
+  await page.locator('label:has(input[name="time"][value="21:00"])').click()
+  await page.getByRole('button', { name: 'Valider la modification' }).click()
+  await expect(page.getByRole('status')).toContainText('votre réservation est modifiée')
+  expect((await payload.findByID({ collection: 'reservations', id: booking.id })).time).toBe('21:00')
+  await payload.delete({ collection: 'reservations', id: booking.id })
 })
 
 test('staff only get the reservations in the admin, and can still manage their account', async ({ page }) => {

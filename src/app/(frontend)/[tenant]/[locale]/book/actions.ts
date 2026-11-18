@@ -10,7 +10,8 @@ import { format, getMessages, type Messages } from '@/i18n/messages'
 import { formatDay } from '@/lib/format'
 import { allow } from '@/lib/rateLimit'
 import { verifyTurnstile } from '@/lib/turnstile'
-import { createOnlineReservation, findActiveTenant, ReservationError } from '@/reservations/create'
+import { relId } from '@/access/roles'
+import { createOnlineReservation, findActiveTenant, modifyOnlineReservation, ReservationError } from '@/reservations/create'
 import { verifyCancelToken } from '@/reservations/token'
 
 export type BookingValues = { name: string; email: string; phone: string; notes: string; time: string }
@@ -83,7 +84,8 @@ export async function submitBooking(_prev: BookingState, form: FormData): Promis
     })
     return { status: 'success', confirmed: doc.status === 'confirmed', recap }
   } catch (err) {
-    if (err instanceof ReservationError) return fail(err.code)
+    // 'locked' only concerns changes to an existing booking.
+    if (err instanceof ReservationError) return fail(err.code === 'locked' ? 'server' : err.code)
     if (err instanceof ValidationError) return fail('invalid')
     payload.logger.error({ err }, 'Online booking failed')
     return fail('server')
@@ -103,4 +105,39 @@ export async function cancelBooking(_prev: CancelState, form: FormData): Promise
   if (!reservation.startsAt || new Date(reservation.startsAt) <= new Date()) return 'tooLate'
   await payload.update({ collection: 'reservations', id, data: { status: 'cancelled' } })
   return 'done'
+}
+
+export type ModifyError = keyof Messages['book']['errors'] | 'locked' | 'time'
+export type ModifyState =
+  | { status: 'idle' }
+  | { status: 'success'; confirmed: boolean; recap: string }
+  | { status: 'error'; error: ModifyError }
+
+/** Change of day, time or covers from the signed link in the guest's email. */
+export async function modifyBooking(_prev: ModifyState, form: FormData): Promise<ModifyState> {
+  const fail = (error: ModifyError): ModifyState => ({ status: 'error', error })
+  const id = verifyCancelToken(form.get('token'))
+  if (!id) return fail('locked')
+  const day = field(form, 'day', 10)
+  const time = field(form, 'time', 5)
+  const partySize = Number(field(form, 'partySize', 3))
+  if (!/^\d{2}:\d{2}$/.test(time)) return fail('time')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(partySize) || partySize < 1 || partySize > 50) return fail('invalid')
+  if (!allow(`manage:${id}`, 10, 10 * 60_000)) return fail('rateLimit')
+
+  const payload = await getPayload({ config })
+  // Server rights are fine here: the signed token proves the visitor received this booking's email.
+  const reservation = await payload.findByID({ collection: 'reservations', id, depth: 0, disableErrors: true })
+  const booking = reservation && (await findActiveTenant(payload, relId(reservation.tenant)!))
+  if (!reservation || !booking) return fail('locked')
+  try {
+    const doc = await modifyOnlineReservation(payload, booking, reservation, { day, time, partySize })
+    const locale = isLocale(doc.locale) ? doc.locale : 'fr'
+    const recap = format(getMessages(locale).email.details, { partySize, date: formatDay(day, locale, 'full'), time })
+    return { status: 'success', confirmed: doc.status === 'confirmed', recap }
+  } catch (err) {
+    if (err instanceof ReservationError) return fail(err.code)
+    payload.logger.error({ err }, 'Booking change failed')
+    return fail('server')
+  }
 }

@@ -1,9 +1,9 @@
 import config from '@payload-config'
 import { getPayload, type Endpoint, type Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { RestaurantSetting, Tenant } from '@/payload-types'
-import { createOnlineReservation, findActiveTenant, ReservationError } from '@/reservations/create'
+import { createOnlineReservation, findActiveTenant, modifyOnlineReservation, ReservationError } from '@/reservations/create'
 import { addDays, dayInZone } from '@/reservations/slots'
 
 let payload: Payload
@@ -68,6 +68,48 @@ describe('online booking', () => {
     const manual = { ...settings, reservations: { ...settings.reservations!, mode: 'manual' as const } }
     const doc = await createOnlineReservation(payload, { tenant, settings: manual }, { ...guest, day: tomorrow, time: '13:00', partySize: 2 })
     expect(doc.status).toBe('pending')
+  })
+})
+
+describe('changing a booking from the signed link', () => {
+  // Another day than the tests above, so their bookings do not interfere (capacity 4 per slot).
+  const day = addDays(tomorrow, 1)
+  const book = (time: string, partySize: number, s = settings) =>
+    createOnlineReservation(payload, { tenant, settings: s }, { ...guest, day, time, partySize })
+
+  it('moves a booking to a slot with room and e-mails the guest', async () => {
+    const doc = await book('12:00', 2)
+    const send = vi.spyOn(payload, 'sendEmail')
+    const moved = await modifyOnlineReservation(payload, { tenant, settings }, doc, { day, time: '12:30', partySize: 2 })
+    expect(moved.time).toBe('12:30')
+    expect(moved.status).toBe('confirmed')
+    expect(send.mock.calls.some(([m]) => String(m.subject).includes('modifiée'))).toBe(true)
+    send.mockRestore()
+  })
+
+  it('does not count the booking against itself, but refuses a full slot', async () => {
+    const own = await book('13:00', 3)
+    const grown = await modifyOnlineReservation(payload, { tenant, settings }, own, { day, time: '13:00', partySize: 4 })
+    expect(grown.partySize).toBe(4)
+    const other = await book('12:00', 2)
+    await expect(modifyOnlineReservation(payload, { tenant, settings }, other, { day, time: '13:00', partySize: 2 })).rejects.toMatchObject({
+      code: 'slot',
+    })
+  })
+
+  it('sends the change back for confirmation in manual mode', async () => {
+    const manual = { ...settings, reservations: { ...settings.reservations!, mode: 'manual' as const } }
+    const doc = await payload.update({ collection: 'reservations', id: (await book('12:00', 1)).id, data: { status: 'confirmed' }, context: { skipEmails: true } })
+    const moved = await modifyOnlineReservation(payload, { tenant, settings: manual }, doc, { day, time: '12:30', partySize: 1 })
+    expect(moved.status).toBe('pending')
+  })
+
+  it('refuses to change a cancelled or past booking', async () => {
+    const doc = await book('12:30', 1)
+    const cancelled = await payload.update({ collection: 'reservations', id: doc.id, data: { status: 'cancelled' }, context: { skipEmails: true } })
+    await expect(modifyOnlineReservation(payload, { tenant, settings }, cancelled, { day, time: '12:00', partySize: 1 })).rejects.toMatchObject({ code: 'locked' })
+    const past = { ...doc, startsAt: new Date(Date.now() - 60_000).toISOString() }
+    await expect(modifyOnlineReservation(payload, { tenant, settings }, past, { day, time: '12:00', partySize: 1 })).rejects.toBeInstanceOf(ReservationError)
   })
 })
 

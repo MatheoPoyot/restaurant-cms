@@ -81,6 +81,18 @@ const fr = {
       server: 'Une erreur est survenue. Réessayez ou appelez le restaurant.',
     },
   },
+  manage: {
+    title: 'Gérer ma réservation',
+    yourBooking: 'Votre réservation',
+    statusPending: 'En attente de confirmation par le restaurant',
+    statusConfirmed: 'Confirmée',
+    modify: 'Modifier la date, l’heure ou le nombre de personnes',
+    submit: 'Valider la modification',
+    successConfirmed: 'C’est noté : votre réservation est modifiée.',
+    successPending: 'Votre demande de modification est envoyée. Le restaurant vous confirmera par email.',
+    cancelTitle: 'Annuler la réservation',
+    locked: 'Cette réservation ne peut plus être modifiée.',
+  },
   cancel: {
     title: 'Annuler ma réservation',
     question: 'Voulez-vous vraiment annuler votre réservation du {date} à {time} ({partySize} pers.) ?',
@@ -105,7 +117,7 @@ const fr = {
   email: {
     greeting: 'Bonjour {name},',
     details: '{partySize} personne(s), le {date} à {time}.',
-    cancelLink: 'Annuler ma réservation',
+    manageLink: 'Gérer ma réservation',
     received: {
       subject: 'Demande de réservation reçue – {restaurant}',
       body: 'Nous avons bien reçu votre demande. Le restaurant vous confirmera rapidement par email.',
@@ -116,6 +128,7 @@ const fr = {
       body: "Nous sommes désolés, nous ne pouvons pas vous accueillir à cet horaire. N'hésitez pas à choisir une autre date.",
     },
     cancelled: { subject: 'Réservation annulée – {restaurant}', body: 'Votre réservation a bien été annulée.' },
+    modified: { subject: 'Réservation modifiée – {restaurant}', body: 'Votre modification est bien prise en compte. Voici les nouveaux détails.' },
     reminder: { subject: 'À demain ! – {restaurant}', body: 'Petit rappel de votre réservation.' },
   },
 }
@@ -194,6 +207,18 @@ const en: Messages = {
       server: 'Something went wrong. Please try again or call the restaurant.',
     },
   },
+  manage: {
+    title: 'Manage my booking',
+    yourBooking: 'Your booking',
+    statusPending: 'Awaiting confirmation from the restaurant',
+    statusConfirmed: 'Confirmed',
+    modify: 'Change the date, time or number of guests',
+    submit: 'Confirm the change',
+    successConfirmed: 'Done: your booking has been updated.',
+    successPending: 'Your change request has been sent. The restaurant will confirm by email.',
+    cancelTitle: 'Cancel the booking',
+    locked: 'This booking can no longer be changed.',
+  },
   cancel: {
     title: 'Cancel my booking',
     question: 'Do you really want to cancel your booking on {date} at {time} ({partySize} guests)?',
@@ -212,7 +237,7 @@ const en: Messages = {
   email: {
     greeting: 'Hello {name},',
     details: '{partySize} guest(s), on {date} at {time}.',
-    cancelLink: 'Cancel my booking',
+    manageLink: 'Manage my booking',
     received: {
       subject: 'Booking request received – {restaurant}',
       body: 'We have received your request. The restaurant will confirm shortly by email.',
@@ -223,6 +248,7 @@ const en: Messages = {
       body: 'We are sorry, we cannot welcome you at that time. Feel free to pick another date.',
     },
     cancelled: { subject: 'Booking cancelled – {restaurant}', body: 'Your booking has been cancelled.' },
+    modified: { subject: 'Booking updated – {restaurant}', body: 'Your change has been recorded. Here are the new details.' },
     reminder: { subject: 'See you tomorrow! – {restaurant}', body: 'A quick reminder of your booking.' },
   },
 }
@@ -299,6 +325,18 @@ const es: Messages = {
       server: 'Se ha producido un error. Inténtelo de nuevo o llame al restaurante.',
     },
   },
+  manage: {
+    title: 'Gestionar mi reserva',
+    yourBooking: 'Su reserva',
+    statusPending: 'Pendiente de confirmación por el restaurante',
+    statusConfirmed: 'Confirmada',
+    modify: 'Cambiar la fecha, la hora o el número de personas',
+    submit: 'Confirmar el cambio',
+    successConfirmed: 'Listo: su reserva ha sido modificada.',
+    successPending: 'Su solicitud de cambio ha sido enviada. El restaurante la confirmará por email.',
+    cancelTitle: 'Cancelar la reserva',
+    locked: 'Esta reserva ya no se puede modificar.',
+  },
   cancel: {
     title: 'Cancelar mi reserva',
     question: '¿Seguro que desea cancelar su reserva del {date} a las {time} ({partySize} pers.)?',
@@ -317,7 +355,7 @@ const es: Messages = {
   email: {
     greeting: 'Hola {name}:',
     details: '{partySize} persona(s), el {date} a las {time}.',
-    cancelLink: 'Cancelar mi reserva',
+    manageLink: 'Gestionar mi reserva',
     received: {
       subject: 'Solicitud de reserva recibida – {restaurant}',
       body: 'Hemos recibido su solicitud. El restaurante la confirmará pronto por email.',
@@ -328,6 +366,7 @@ const es: Messages = {
       body: 'Lo sentimos, no podemos recibirle a esa hora. No dude en elegir otra fecha.',
     },
     cancelled: { subject: 'Reserva cancelada – {restaurant}', body: 'Su reserva ha sido cancelada.' },
+    modified: { subject: 'Reserva modificada – {restaurant}', body: 'Su cambio ha quedado registrado. Estos son los nuevos detalles.' },
     reminder: { subject: '¡Hasta mañana! – {restaurant}', body: 'Un pequeño recordatorio de su reserva.' },
   },
 }
@@ -405,6 +444,18 @@ const de: Messages = {
       server: 'Ein Fehler ist aufgetreten. Bitte erneut versuchen oder das Restaurant anrufen.',
     },
   },
+  manage: {
+    title: 'Reservierung verwalten',
+    yourBooking: 'Ihre Reservierung',
+    statusPending: 'Wartet auf Bestätigung durch das Restaurant',
+    statusConfirmed: 'Bestätigt',
+    modify: 'Datum, Uhrzeit oder Personenzahl ändern',
+    submit: 'Änderung bestätigen',
+    successConfirmed: 'Erledigt: Ihre Reservierung wurde geändert.',
+    successPending: 'Ihre Änderungsanfrage wurde gesendet. Das Restaurant bestätigt per E-Mail.',
+    cancelTitle: 'Reservierung stornieren',
+    locked: 'Diese Reservierung kann nicht mehr geändert werden.',
+  },
   cancel: {
     title: 'Reservierung stornieren',
     question: 'Möchten Sie Ihre Reservierung am {date} um {time} ({partySize} Pers.) wirklich stornieren?',
@@ -423,7 +474,7 @@ const de: Messages = {
   email: {
     greeting: 'Hallo {name},',
     details: '{partySize} Person(en), am {date} um {time}.',
-    cancelLink: 'Reservierung stornieren',
+    manageLink: 'Reservierung verwalten',
     received: {
       subject: 'Reservierungsanfrage erhalten – {restaurant}',
       body: 'Wir haben Ihre Anfrage erhalten. Das Restaurant bestätigt in Kürze per E-Mail.',
@@ -434,6 +485,7 @@ const de: Messages = {
       body: 'Leider können wir Sie zu dieser Zeit nicht empfangen. Wählen Sie gerne ein anderes Datum.',
     },
     cancelled: { subject: 'Reservierung storniert – {restaurant}', body: 'Ihre Reservierung wurde storniert.' },
+    modified: { subject: 'Reservierung geändert – {restaurant}', body: 'Ihre Änderung wurde übernommen. Hier sind die neuen Details.' },
     reminder: { subject: 'Bis morgen! – {restaurant}', body: 'Eine kurze Erinnerung an Ihre Reservierung.' },
   },
 }
@@ -511,6 +563,18 @@ const it: Messages = {
       server: 'Si è verificato un errore. Riprova o chiama il ristorante.',
     },
   },
+  manage: {
+    title: 'Gestisci la prenotazione',
+    yourBooking: 'La tua prenotazione',
+    statusPending: 'In attesa di conferma da parte del ristorante',
+    statusConfirmed: 'Confermata',
+    modify: 'Cambia data, ora o numero di persone',
+    submit: 'Conferma la modifica',
+    successConfirmed: 'Fatto: la tua prenotazione è stata modificata.',
+    successPending: 'La richiesta di modifica è stata inviata. Il ristorante confermerà via email.',
+    cancelTitle: 'Annulla la prenotazione',
+    locked: 'Questa prenotazione non può più essere modificata.',
+  },
   cancel: {
     title: 'Annulla la prenotazione',
     question: 'Vuoi davvero annullare la prenotazione del {date} alle {time} ({partySize} pers.)?',
@@ -529,7 +593,7 @@ const it: Messages = {
   email: {
     greeting: 'Ciao {name},',
     details: '{partySize} persona/e, il {date} alle {time}.',
-    cancelLink: 'Annulla la prenotazione',
+    manageLink: 'Gestisci la prenotazione',
     received: {
       subject: 'Richiesta di prenotazione ricevuta – {restaurant}',
       body: 'Abbiamo ricevuto la tua richiesta. Il ristorante confermerà a breve via email.',
@@ -540,6 +604,7 @@ const it: Messages = {
       body: 'Ci dispiace, non possiamo accoglierti a quell’ora. Scegli pure un’altra data.',
     },
     cancelled: { subject: 'Prenotazione annullata – {restaurant}', body: 'La tua prenotazione è stata annullata.' },
+    modified: { subject: 'Prenotazione modificata – {restaurant}', body: 'La modifica è stata registrata. Ecco i nuovi dettagli.' },
     reminder: { subject: 'A domani! – {restaurant}', body: 'Un piccolo promemoria della tua prenotazione.' },
   },
 }

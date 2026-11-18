@@ -5,10 +5,9 @@ import { customerEmail, staffEmail, type CustomerEmailKind } from '@/email/reser
 import { validateDay, validatePhone, validateTime } from '@/fields/validators'
 import { LOCALE_LABELS, LOCALES } from '@/i18n/locales'
 import type { Reservation } from '@/payload-types'
-import { loadTenantContext, serverUrl } from '@/reservations/context'
+import { loadTenantContext, manageUrl, serverUrl } from '@/reservations/context'
 import { buildIcs } from '@/reservations/ics'
 import { zonedToUtc } from '@/reservations/slots'
-import { cancelToken } from '@/reservations/token'
 
 const DAY_MS = 24 * 3_600_000
 
@@ -41,22 +40,23 @@ const EMAIL_FOR_STATUS: Partial<Record<Reservation['status'], CustomerEmailKind>
 const sendEmails: CollectionAfterChangeHook<Reservation> = async ({ doc, previousDoc, operation, req, context }) => {
   if (context.skipEmails) return doc
   const statusChanged = operation === 'create' || doc.status !== previousDoc?.status
-  if (!statusChanged) return doc
+  // A guest-side change (day, time, covers) is announced even when the status stays the same.
+  const modified = Boolean(context.modified)
+  if (!statusChanged && !modified) return doc
 
   try {
     const { tenant, settings } = await loadTenantContext(req, relId(doc.tenant)!)
     const locale = doc.locale ?? 'fr'
     // Undoing a "seated" / "no-show" click during service must not re-send a confirmation email.
     const undo = previousDoc?.status === 'seated' || previousDoc?.status === 'no-show'
-    const kind = undo ? undefined : EMAIL_FOR_STATUS[doc.status]
+    const kind = modified ? 'modified' : undo ? undefined : EMAIL_FOR_STATUS[doc.status]
     if (kind && doc.email) {
-      const cancelUrl = `${serverUrl()}/${tenant.slug}/${locale}/book/cancel?token=${cancelToken(doc.id)}`
-      await req.payload.sendEmail({ to: doc.email, ...customerEmail(kind, doc, tenant.name, cancelUrl) })
+      await req.payload.sendEmail({ to: doc.email, ...customerEmail(kind, doc, tenant.name, manageUrl(tenant.slug, locale, doc.id)) })
     }
     const notify = settings?.reservations?.notificationEmail
-    if (operation === 'create' && doc.source === 'online' && notify) {
+    if (((operation === 'create' && doc.source === 'online') || modified) && notify) {
       const adminUrl = `${serverUrl()}/admin/collections/reservations/${doc.id}`
-      await req.payload.sendEmail({ to: notify, ...staffEmail(doc, tenant.name, adminUrl) })
+      await req.payload.sendEmail({ to: notify, ...staffEmail(doc, tenant.name, adminUrl, modified) })
     }
   } catch (err) {
     // Never lose a booking because the mail server is down.

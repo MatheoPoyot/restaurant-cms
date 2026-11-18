@@ -5,15 +5,15 @@ import Script from 'next/script'
 import { useActionState, useEffect, useRef } from 'react'
 
 import { submitBooking, type BookingField, type BookingState } from '@/app/(frontend)/[tenant]/[locale]/book/actions'
+import { SlotChips } from '@/components/booking/SlotChips'
 import type { Messages } from '@/i18n/messages'
+import type { SlotGroup } from '@/reservations/options'
 
 declare global {
   interface Window {
     turnstile?: { reset: () => void }
   }
 }
-
-export type SlotGroup = { label: string; slots: { time: string; full: boolean }[] }
 
 type Props = {
   tenant: string
@@ -119,29 +119,7 @@ export function BookingForm({ tenant, locale, day, partySize, groups, t, siteKey
           {t.time} <span className="font-normal text-ink-soft">({t.required})</span>
         </legend>
         {fieldError('time')}
-        <div className="mt-4 space-y-6">
-          {groups.map((group) => (
-            <div key={group.label}>
-              <p className="kicker text-ink-soft">{group.label}</p>
-              <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {group.slots.map((slot) => (
-                  <label key={slot.time} className="chip px-0">
-                    <input
-                      type="radio"
-                      name="time"
-                      value={slot.time}
-                      disabled={slot.full}
-                      defaultChecked={values?.time === slot.time}
-                      className="sr-only"
-                    />
-                    {slot.time}
-                    {slot.full ? <span className="sr-only"> ({t.full})</span> : null}
-                  </label>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <SlotChips groups={groups} defaultTime={values?.time} fullLabel={t.full} />
       </fieldset>
 
       <fieldset className="space-y-5">

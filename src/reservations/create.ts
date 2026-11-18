@@ -18,18 +18,21 @@ export type ReservationInput = {
 }
 
 export class ReservationError extends Error {
-  constructor(public code: 'closed' | 'party' | 'slot') {
+  // locked: the booking can no longer be changed (past, cancelled, declined…)
+  constructor(public code: 'closed' | 'party' | 'slot' | 'locked') {
     super(code)
   }
 }
 
+type TransactionReq = { transactionID: number | string }
+
 type Booking = { tenant: Tenant; settings: RestaurantSetting }
 
-/** Active restaurant by slug, with its settings (server rights; callers only pass the public slug). */
-export async function findActiveTenant(payload: Payload, slug: string): Promise<Booking | null> {
+/** Active restaurant by public slug or id, with its settings (server rights). */
+export async function findActiveTenant(payload: Payload, slugOrId: string | number): Promise<Booking | null> {
   const tenants = await payload.find({
     collection: 'tenants',
-    where: { slug: { equals: slug }, status: { equals: 'active' } },
+    where: { [typeof slugOrId === 'number' ? 'id' : 'slug']: { equals: slugOrId }, status: { equals: 'active' } },
     limit: 1,
     depth: 0,
   })
@@ -47,11 +50,22 @@ export async function findActiveTenant(payload: Payload, slug: string): Promise<
 /** Statuses that occupy seats: guests who arrived still sit at their table. */
 export const HOLDS_TABLE = ['pending', 'confirmed', 'seated'] as const
 
-/** Covers already booked per start time for one day (pending + confirmed). */
-export async function coversByTime(payload: Payload, tenantId: number, day: string, req?: { transactionID?: number | string }) {
+/** Covers already booked per start time for one day; `excludeId` leaves a booking being changed out. */
+export async function coversByTime(
+  payload: Payload,
+  tenantId: number,
+  day: string,
+  req?: Partial<TransactionReq>,
+  excludeId?: number,
+) {
   const { docs } = await payload.find({
     collection: 'reservations',
-    where: { tenant: { equals: tenantId }, day: { equals: day }, status: { in: [...HOLDS_TABLE] } },
+    where: {
+      tenant: { equals: tenantId },
+      day: { equals: day },
+      status: { in: [...HOLDS_TABLE] },
+      ...(excludeId === undefined ? {} : { id: { not_equals: excludeId } }),
+    },
     select: { time: true, partySize: true },
     pagination: false,
     depth: 0,
@@ -63,46 +77,90 @@ export async function coversByTime(payload: Payload, tenantId: number, day: stri
 }
 
 /**
- * Creates an online booking after checking the restaurant's rules.
- * In automatic mode the capacity check and the insert run under a Postgres advisory lock on
- * (restaurant, day, time), so two simultaneous requests cannot both take the last seats.
+ * Runs `fn` in a transaction holding a Postgres advisory lock on (restaurant, day, time), so two
+ * requests for the same slot are serialized and cannot both take its last seats.
  */
-export async function createOnlineReservation(
+export async function withSlotLock<T>(
   payload: Payload,
-  { tenant, settings }: Booking,
-  input: ReservationInput,
-  now = new Date(),
-): Promise<Reservation> {
-  const rules = settings.reservations
-  if (!rules?.enabled) throw new ReservationError('closed')
-  if (input.partySize > (rules.maxPartySize ?? 8)) throw new ReservationError('party')
-  if (!slotsForDay(input.day, rulesFromSettings(settings), now).includes(input.time)) throw new ReservationError('slot')
-
-  const auto = rules.mode === 'auto'
+  tenantId: number,
+  day: string,
+  time: string,
+  fn: (req: TransactionReq) => Promise<T>,
+): Promise<T> {
   const transactionID = await payload.db.beginTransaction()
   if (transactionID == null) throw new Error('Database transactions are required')
-  const req = { transactionID }
   try {
-    if (auto) {
-      const db = (payload.db as unknown as PostgresAdapter).sessions[transactionID].db
-      await db.execute(sql`select pg_advisory_xact_lock(${tenant.id}::int, hashtext(${`${input.day} ${input.time}`}))`)
-      const taken = (await coversByTime(payload, tenant.id, input.day, req)).get(input.time) ?? 0
-      if (taken + input.partySize > (rules.capacityPerSlot ?? 0)) throw new ReservationError('slot')
-    }
-    const doc = await payload.create({
-      collection: 'reservations',
-      data: {
-        tenant: tenant.id,
-        ...input,
-        status: auto ? 'confirmed' : 'pending',
-        source: 'online',
-      },
-      req,
-    })
+    const db = (payload.db as unknown as PostgresAdapter).sessions[transactionID].db
+    await db.execute(sql`select pg_advisory_xact_lock(${tenantId}::int, hashtext(${`${day} ${time}`}))`)
+    const result = await fn({ transactionID })
     await payload.db.commitTransaction(transactionID)
-    return doc
+    return result
   } catch (err) {
     await payload.db.rollbackTransaction(transactionID)
     throw err
   }
+}
+
+type Slot = { day: string; time: string; partySize: number }
+
+/** The restaurant's rules: online booking on, group size, and an existing slot for that day. */
+export function assertBookable(settings: RestaurantSetting, slot: Slot, now: Date) {
+  const rules = settings.reservations
+  if (!rules?.enabled) throw new ReservationError('closed')
+  if (slot.partySize > (rules.maxPartySize ?? 8)) throw new ReservationError('party')
+  if (!slotsForDay(slot.day, rulesFromSettings(settings), now).includes(slot.time)) throw new ReservationError('slot')
+}
+
+/** Automatic mode only: the slot still has room for `slot.partySize` (call inside withSlotLock). */
+async function assertCapacity(payload: Payload, booking: Booking, slot: Slot, req: TransactionReq, excludeId?: number) {
+  const taken = (await coversByTime(payload, booking.tenant.id, slot.day, req, excludeId)).get(slot.time) ?? 0
+  if (taken + slot.partySize > (booking.settings.reservations?.capacityPerSlot ?? 0)) throw new ReservationError('slot')
+}
+
+/** Creates an online booking after checking the restaurant's rules (and capacity in automatic mode). */
+export async function createOnlineReservation(
+  payload: Payload,
+  booking: Booking,
+  input: ReservationInput,
+  now = new Date(),
+): Promise<Reservation> {
+  assertBookable(booking.settings, input, now)
+  const auto = booking.settings.reservations?.mode === 'auto'
+  return withSlotLock(payload, booking.tenant.id, input.day, input.time, async (req) => {
+    if (auto) await assertCapacity(payload, booking, input, req)
+    return payload.create({
+      collection: 'reservations',
+      data: { tenant: booking.tenant.id, ...input, status: auto ? 'confirmed' : 'pending', source: 'online' },
+      req,
+    })
+  })
+}
+
+/**
+ * Guest-side change of day, time or covers, from the signed link. Same rules as a new booking; the
+ * booking's own covers do not count against the new slot. In manual mode the restaurant confirms again.
+ */
+export async function modifyOnlineReservation(
+  payload: Payload,
+  booking: Booking,
+  reservation: Reservation,
+  change: Slot,
+  now = new Date(),
+): Promise<Reservation> {
+  const active = reservation.status === 'pending' || reservation.status === 'confirmed'
+  if (!active || !reservation.startsAt || new Date(reservation.startsAt) <= now) throw new ReservationError('locked')
+  const same = change.day === reservation.day && change.time === reservation.time && change.partySize === reservation.partySize
+  if (same) return reservation
+  assertBookable(booking.settings, change, now)
+  const auto = booking.settings.reservations?.mode === 'auto'
+  return withSlotLock(payload, booking.tenant.id, change.day, change.time, async (req) => {
+    if (auto) await assertCapacity(payload, booking, change, req, reservation.id)
+    return payload.update({
+      collection: 'reservations',
+      id: reservation.id,
+      data: { ...change, status: auto ? 'confirmed' : 'pending' },
+      context: { modified: true },
+      req,
+    })
+  })
 }

@@ -3,8 +3,7 @@ import type { JobsConfig, TaskConfig } from 'payload'
 import { isSuperAdmin, relId } from '@/access/roles'
 import { customerEmail } from '@/email/reservationEmail'
 import type { User } from '@/payload-types'
-import { loadTenantContext, serverUrl } from '@/reservations/context'
-import { cancelToken } from '@/reservations/token'
+import { loadTenantContext, manageUrl } from '@/reservations/context'
 
 const RETENTION_DAYS = 365
 
@@ -29,8 +28,7 @@ const sendReminders: TaskConfig<{ input: object; output: { sent: number } }> = {
     for (const r of docs) {
       if (r.email) {
         const { tenant } = await loadTenantContext(req, relId(r.tenant)!)
-        const cancelUrl = `${serverUrl()}/${tenant.slug}/${r.locale ?? 'fr'}/book/cancel?token=${cancelToken(r.id)}`
-        await req.payload.sendEmail({ to: r.email, ...customerEmail('reminder', r, tenant.name, cancelUrl) })
+        await req.payload.sendEmail({ to: r.email, ...customerEmail('reminder', r, tenant.name, manageUrl(tenant.slug, r.locale ?? 'fr', r.id)) })
       }
       await req.payload.update({
         collection: 'reservations',
