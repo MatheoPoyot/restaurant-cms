@@ -1,4 +1,4 @@
-# Production on the VPS. Put this file, backup.sh and a .env (chmod 600) in /opt/restaurant-cms.
+# Production on the VPS. Put this file, backup.sh, deploy.sh and a .env (chmod 600) in /opt/restaurant-cms.
 # See docs/deploy.md.
 name: restaurant-cms
 
@@ -17,6 +17,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    # /api/health also checks the database. deploy.sh waits for "healthy" before keeping a new image.
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/api/health']
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     mem_limit: 600m
 
   postgres:

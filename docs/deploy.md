@@ -39,11 +39,11 @@ L'image est privée par défaut. Pour que le VPS puisse la télécharger, au cho
 ```bash
 sudo mkdir -p /opt/restaurant-cms && sudo chown $USER /opt/restaurant-cms
 cd /opt/restaurant-cms
-# les 3 fichiers du dossier docker/ du dépôt (si le dépôt est privé : scp depuis ton PC)
-for f in docker-compose.yml backup.sh nginx.conf.example; do
+# les 4 fichiers du dossier docker/ du dépôt (si le dépôt est privé : scp depuis ton PC)
+for f in docker-compose.yml backup.sh deploy.sh nginx.conf.example; do
   curl -fsSLO https://raw.githubusercontent.com/<ton-compte>/<repo>/main/docker/$f
 done
-chmod +x backup.sh
+chmod +x backup.sh deploy.sh
 touch .env && chmod 600 .env && nano .env
 ```
 
@@ -122,17 +122,72 @@ docker run --rm -v restaurant-cms_media:/media -v $PWD/backups:/backup alpine:3 
 docker compose start app
 ```
 
-## 6. Mettre à jour
+## 6. Mettre à jour : déploiement automatique
 
-Après un push sur `main` (CI verte) :
+À chaque push sur `main`, une fois les tests et l'image passés, le job `deploy` du workflow `CI` se
+connecte au VPS en SSH et lance `/opt/restaurant-cms/deploy.sh`. Ce script :
+
+1. étiquette l'image en cours `restaurant-cms:previous` et sauvegarde la base dans
+   `backups/db-before-deploy.dump` (les migrations ne s'annulent pas) ;
+2. télécharge la nouvelle image et redémarre l'app ;
+3. attend 60 s maximum que `/api/health` réponde (healthcheck Docker de l'app) ;
+4. si elle ne répond pas, **remet l'image précédente**, affiche les logs et fait échouer le job.
+
+Tant que les secrets ci-dessous ne sont pas renseignés, le job se contente d'une notice « nothing deployed ».
+
+### Clé SSH dédiée (une seule fois)
+
+Sur ton PC, une clé réservée au déploiement, sans phrase de passe (GitHub doit pouvoir l'utiliser seul) :
 
 ```bash
-cd /opt/restaurant-cms && docker compose pull && docker compose up -d && docker image prune -f
+ssh-keygen -t ed25519 -N '' -C github-deploy -f ~/.ssh/restaurant-cms-deploy
+cat ~/.ssh/restaurant-cms-deploy.pub
 ```
 
-Les nouvelles migrations s'appliquent automatiquement au démarrage. Pour revenir en arrière, mettre
-`APP_TAG=<sha du commit précédent>` dans `.env` puis `docker compose up -d`. Attention : une migration
-déjà appliquée n'est pas annulée, d'où l'intérêt de la sauvegarde.
+Sur le VPS, l'utilisateur doit pouvoir lancer Docker (`sudo usermod -aG docker $USER`, puis se
+reconnecter). Ajouter **une ligne** à son `~/.ssh/authorized_keys`, en collant la clé publique à la fin :
+
+```
+command="/opt/restaurant-cms/deploy.sh",restrict ssh-ed25519 AAAA… github-deploy
+```
+
+`command=` force le script quelle que soit la commande demandée, et `restrict` interdit terminal,
+tunnels et redirections : même volée, cette clé ne sait que redéployer la dernière image. Vérifier
+depuis ton PC :
+
+```bash
+ssh -i ~/.ssh/restaurant-cms-deploy <user>@resto.example.com           # lance le déploiement
+ssh -i ~/.ssh/restaurant-cms-deploy <user>@resto.example.com ls        # lance aussi le déploiement, pas ls
+```
+
+### Secrets GitHub
+
+GitHub → Settings → Environments → **New environment** `production` (conseillé : Deployment branches →
+`main` uniquement). Dans cet environnement, ajouter les secrets :
+
+| Secret | Valeur |
+| --- | --- |
+| `VPS_HOST` | `resto.example.com` (ou l'IP) |
+| `VPS_USER` | l'utilisateur du VPS |
+| `VPS_SSH_KEY` | le contenu de `~/.ssh/restaurant-cms-deploy` (clé **privée**) |
+| `VPS_KNOWN_HOSTS` | la sortie de `ssh-keyscan -t ed25519 resto.example.com` |
+| `VPS_PORT` | facultatif, si SSH n'écoute pas sur 22 (`ssh-keyscan -p <port> …` dans ce cas) |
+
+`VPS_KNOWN_HOSTS` sert à vérifier que GitHub parle bien à ton serveur : compare l'empreinte de
+`ssh-keyscan … | ssh-keygen -lf -` avec celle affichée sur le VPS par
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
+
+### À la main, et retour arrière
+
+```bash
+/opt/restaurant-cms/deploy.sh                       # même déploiement que la CI
+docker tag restaurant-cms:previous ghcr.io/<ton-compte>/restaurant-cms:latest && docker compose up -d app
+```
+
+La deuxième ligne revient à l'image d'avant le dernier déploiement ; `APP_TAG=<sha d'un commit>` dans
+`.env` puis `docker compose up -d` revient à n'importe quelle version publiée. Une migration déjà
+appliquée n'est pas annulée : si la nouvelle version a modifié la base, restaurer aussi
+`backups/db-before-deploy.dump` (même commande `pg_restore` qu'à la section 5).
 
 ## 7. Vérifications
 
@@ -140,4 +195,18 @@ déjà appliquée n'est pas annulée, d'où l'intérêt de la sauvegarde.
 docker stats --no-stream                  # app < 600 Mo, postgres < 256 Mo
 curl -sI https://resto.example.com/le-petit-bistrot/fr | grep -iE 'strict-transport|content-security|x-frame'
 curl -s https://resto.example.com/sitemap.xml | head
+curl -s https://resto.example.com/api/health             # {"ok":true}, ou 503 si la base ne répond pas
 ```
+
+## 8. Surveillance
+
+Le workflow `Uptime` interroge `https://<ton-domaine>/api/health` toutes les heures. Si le site ne
+répond pas (3 essais espacés de 20 s), le job échoue et GitHub t'envoie un email (Settings →
+Notifications → Actions : « Failed workflows only »).
+
+Pour l'activer : GitHub → Settings → Secrets and variables → Actions → **Variables** → `SITE_URL` =
+`https://resto.example.com`. Sans cette variable, le job est ignoré (et ne consomme aucune minute).
+
+Toutes les heures plutôt que tous les quarts d'heure : chaque passage compte une minute entière, et un
+dépôt privé n'a que 2 000 minutes gratuites par mois (720 ici, contre 2 880 tous les quarts d'heure).
+Si le dépôt devient public, passer le `cron` de `.github/workflows/uptime.yml` à `*/15 * * * *`.

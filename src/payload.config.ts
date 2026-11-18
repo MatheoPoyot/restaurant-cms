@@ -24,6 +24,7 @@ import { TENANT_SCOPED, Tenants } from './collections/Tenants'
 import { tenantRoleField, Users } from './collections/Users'
 import { Waitlist } from './collections/Waitlist'
 import { LOCALE_LABELS, LOCALES } from './i18n/locales'
+import { health } from './endpoints/health'
 import { jobs } from './jobs'
 import { migrations } from './migrations'
 import type { Config, User } from './payload-types'
@@ -98,6 +99,7 @@ export default buildConfig({
         },
       })
     : undefined,
+  endpoints: [health],
   jobs,
   // Docker demo: SEED_ON_INIT=true fills an empty database at startup (no-op once data exists).
   onInit: async (payload) => {
