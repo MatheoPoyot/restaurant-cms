@@ -54,7 +54,11 @@ export default async function SiteLayout({ children, params }: { children: React
 
   return (
     <html lang={site.locale} className={`${bodyFont.variable} ${headingFont(site.settings.font).variable}`}>
-      <body style={brandVars(site.settings.primaryColor ?? '#7c2d12')} className="brand-scope flex min-h-dvh flex-col bg-paper font-sans text-ink">
+      <body
+        data-site-theme={site.settings.theme ?? 'printed'}
+        style={brandVars(site.settings.primaryColor ?? '#7c2d12', site.settings.theme ?? 'printed')}
+        className="brand-scope flex min-h-dvh flex-col bg-paper font-sans text-ink"
+      >
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"

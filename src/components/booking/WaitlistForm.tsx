@@ -29,7 +29,7 @@ export function WaitlistForm({ tenant, locale, day, partySize, fullTimes, t, sit
   }, [state])
 
   return (
-    <section aria-labelledby="waitlist-title" className="mt-12 rounded-[2rem] border border-dashed border-line-strong/60 p-6 sm:p-8">
+    <section aria-labelledby="waitlist-title" className="mt-12 rounded-3xl border border-dashed border-line-strong/60 p-6 sm:p-8">
       <h2 id="waitlist-title" className="flex items-center gap-3 text-2xl">
         <BellRing aria-hidden className="size-6 text-brand-ink" /> {t.waitlist.title}
       </h2>

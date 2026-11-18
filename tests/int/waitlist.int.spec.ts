@@ -33,6 +33,7 @@ beforeAll(async () => {
       timezone: 'Europe/Paris',
       enabledLocales: ['fr'],
       defaultLocale: 'fr',
+      theme: 'printed',
       services: [{ label: 'Midi', days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], opens: '12:00', lastSeating: '13:00', closes: '14:00' }],
       reservations: { enabled: true, mode: 'auto', slotMinutes: '30', capacityPerSlot: 4, maxPartySize: 6, minNoticeHours: 0, maxDaysAhead: 30 },
     },

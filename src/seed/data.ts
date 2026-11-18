@@ -1,4 +1,4 @@
-import type { FontKey, Weekday } from '@/fields/options'
+import type { FontKey, ThemeKey, Weekday } from '@/fields/options'
 import type { Locale } from '@/i18n/locales'
 
 // Demo content. Every name, address and phone number is fictional.
@@ -21,6 +21,7 @@ export type SeedRestaurant = {
   slug: string
   color: string
   font: FontKey
+  theme: ThemeKey
   locales: Locale[]
   mode: 'manual' | 'auto'
   slotMinutes: '15' | '30' | '60'
@@ -50,7 +51,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Le Petit Bistrot',
     slug: 'le-petit-bistrot',
     color: '#7c2d12',
-    font: 'dm-serif',
+    font: 'poiret',
+    theme: 'brasserie',
     cuisine: { fr: 'Bistrot lyonnais', en: 'Lyon bistro' },
     locales: ['fr', 'en'],
     mode: 'manual',
@@ -107,7 +109,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Pizzeria Nonna',
     slug: 'pizzeria-nonna',
     color: '#15803d',
-    font: 'fraunces',
+    font: 'anton',
+    theme: 'street',
     cuisine: { fr: 'Pizzeria napolitaine', en: 'Neapolitan pizzeria', it: 'Pizzeria napoletana' },
     locales: ['fr', 'it', 'en'],
     mode: 'auto',
@@ -163,6 +166,7 @@ export const RESTAURANTS: SeedRestaurant[] = [
     slug: 'sakura-ramen',
     color: '#be185d',
     font: 'bricolage',
+    theme: 'minimal',
     cuisine: { fr: 'Comptoir à ramen', en: 'Ramen counter' },
     locales: ['fr', 'en'],
     mode: 'auto',

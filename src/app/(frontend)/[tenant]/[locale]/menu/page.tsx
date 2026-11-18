@@ -83,7 +83,7 @@ export default async function MenuPage({ params }: Props) {
         {currentSetMenus.length ? (
           <section aria-labelledby="set-menus" className="reveal">
             <p className="section-number kicker text-brand-ink" aria-hidden />
-            <h2 id="set-menus" className="mt-2 border-b border-ink pb-4 text-[clamp(2rem,7vw,3.25rem)]">
+            <h2 id="set-menus" className="section-heading mt-2 border-b border-ink pb-4 text-[clamp(2rem,7vw,3.25rem)]">
               {t.menu.setMenus}
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -121,7 +121,7 @@ export default async function MenuPage({ params }: Props) {
         {menus.docs.map((menu) => (
           <section key={menu.id} aria-labelledby={`menu-${menu.id}`} className="reveal">
             <p className="section-number kicker text-brand-ink" aria-hidden />
-            <div className="mt-2 border-b border-ink pb-4">
+            <div className="section-heading mt-2 border-b border-ink pb-4">
               <h2 id={`menu-${menu.id}`} className="text-[clamp(2rem,7vw,3.25rem)]">
                 {menu.title}
               </h2>

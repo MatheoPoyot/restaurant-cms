@@ -39,7 +39,7 @@ beforeAll(async () => {
     await payload.create({ collection: 'dishes', data: { tenant: t.id, name: `dish ${t.slug}`, prices: [{ amount: 10 }] } })
     await payload.create({
       collection: 'restaurant-settings',
-      data: { tenant: t.id, timezone: 'Europe/Paris', enabledLocales: ['fr'], defaultLocale: 'fr', reservations: DEFAULT_RULES },
+      data: { tenant: t.id, timezone: 'Europe/Paris', enabledLocales: ['fr'], defaultLocale: 'fr', theme: 'printed', reservations: DEFAULT_RULES },
     })
   }
   await payload.create({

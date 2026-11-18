@@ -22,7 +22,7 @@ export default async function MenuQrPage({ params }: Props) {
 
   return (
     <div className="container-site flex flex-col items-center py-12 print:py-0">
-      <article className="w-full max-w-sm rounded-[2rem] border border-line bg-white p-8 text-center text-black print:max-w-none print:rounded-none print:border-0">
+      <article className="w-full max-w-sm rounded-3xl border border-line bg-white p-8 text-center text-black print:max-w-none print:rounded-none print:border-0">
         {settings.cuisine ? <p className="kicker text-neutral-600">{settings.cuisine}</p> : null}
         <h1 className="mt-2 text-4xl leading-none">{site.tenant.name}</h1>
         <div className="mx-auto mt-8 w-56 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={t.qr.scan} dangerouslySetInnerHTML={{ __html: svg }} />

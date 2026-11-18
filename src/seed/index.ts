@@ -128,6 +128,7 @@ async function seedRestaurant(payload: Payload, r: SeedRestaurant, index: number
       gallery,
       primaryColor: r.color,
       font: r.font,
+      theme: r.theme,
       address: r.address,
       phone: r.phone,
       email: `contact@${r.slug}.test`,

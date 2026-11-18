@@ -78,7 +78,7 @@ export default async function PostPage({ params }: Props) {
       </header>
       {cover ? (
         <div className="mx-auto mt-10 max-w-5xl sm:px-8">
-          <MediaImage media={cover} size="hero" priority sizes="(min-width: 1024px) 64rem, 100vw" className="aspect-[16/10] w-full object-cover sm:rounded-[2rem]" />
+          <MediaImage media={cover} size="hero" priority sizes="(min-width: 1024px) 64rem, 100vw" className="aspect-[16/10] w-full object-cover sm:rounded-3xl" />
         </div>
       ) : null}
       <div className="container-site mt-10 max-w-3xl [&_.prose>p:first-of-type]:dropcap">

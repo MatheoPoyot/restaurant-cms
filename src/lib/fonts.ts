@@ -1,4 +1,4 @@
-import { Bricolage_Grotesque, Cormorant_Garamond, DM_Serif_Display, Fraunces, Karla, Playfair_Display } from 'next/font/google'
+import { Anton, Bricolage_Grotesque, Cormorant_Garamond, DM_Serif_Display, Fraunces, Karla, Playfair_Display, Poiret_One } from 'next/font/google'
 
 import type { FontKey } from '@/fields/options'
 
@@ -13,6 +13,8 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading-family
 const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-heading-family', display: 'swap', preload: false })
 const dmSerif = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: '--font-heading-family', display: 'swap', preload: false })
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-heading-family', display: 'swap', preload: false })
+const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-heading-family', display: 'swap', preload: false })
+const poiret = Poiret_One({ subsets: ['latin'], weight: '400', variable: '--font-heading-family', display: 'swap', preload: false })
 
 export const HEADING_FONTS: Record<FontKey, { variable: string }> = {
   playfair,
@@ -20,6 +22,8 @@ export const HEADING_FONTS: Record<FontKey, { variable: string }> = {
   cormorant,
   'dm-serif': dmSerif,
   bricolage,
+  anton,
+  poiret,
 }
 
 export const headingFont = (key?: string | null) => HEADING_FONTS[(key as FontKey) ?? 'playfair'] ?? playfair

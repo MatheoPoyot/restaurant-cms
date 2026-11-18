@@ -50,19 +50,19 @@ export default async function ManagePage({ params, searchParams }: Props) {
   // Also what a guest sees after cancelling without JavaScript (the form posts and the page reloads).
   if (reservation?.status === 'cancelled' && relId(reservation.tenant) === site.tenant.id)
     return shell(
-      <p role="status" className="mt-8 rounded-[2rem] border border-line bg-surface p-6 text-lg sm:p-10">
+      <p role="status" className="mt-8 rounded-3xl border border-line bg-surface p-6 text-lg sm:p-10">
         {t.cancel.done}
       </p>,
     )
-  if (!valid) return shell(<p className="mt-8 rounded-[2rem] border border-line bg-surface p-6 text-lg sm:p-10">{t.cancel.invalid}</p>)
-  if (past) return shell(<p className="mt-8 rounded-[2rem] border border-line bg-surface p-6 text-lg sm:p-10">{t.cancel.tooLate}</p>)
+  if (!valid) return shell(<p className="mt-8 rounded-3xl border border-line bg-surface p-6 text-lg sm:p-10">{t.cancel.invalid}</p>)
+  if (past) return shell(<p className="mt-8 rounded-3xl border border-line bg-surface p-6 text-lg sm:p-10">{t.cancel.tooLate}</p>)
 
   const options = await bookingOptions(site, query, { guests: reservation.partySize }, reservation.id)
   const keep = `token=${encodeURIComponent(token)}`
 
   return shell(
     <>
-      <section aria-labelledby="current" className="mt-8 rounded-[2rem] border border-line bg-surface p-6 sm:p-8">
+      <section aria-labelledby="current" className="mt-8 rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <h2 id="current" className="kicker font-sans text-brand-ink">
           {t.manage.yourBooking}
         </h2>

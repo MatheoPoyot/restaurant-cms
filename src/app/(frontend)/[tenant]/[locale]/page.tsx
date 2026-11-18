@@ -137,7 +137,7 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
                 media={gallery[0]}
                 size="card"
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                className="aspect-[4/5] w-full rounded-[2rem] object-cover sm:aspect-[16/10] lg:col-span-5 lg:aspect-[4/5]"
+                className="aspect-[4/5] w-full rounded-3xl object-cover sm:aspect-[16/10] lg:col-span-5 lg:aspect-[4/5]"
               />
             ) : null}
           </section>
@@ -201,7 +201,7 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
         ) : null}
 
         {booking ? (
-          <section className="reveal rounded-[2rem] bg-brand px-6 py-12 text-center text-brand-contrast sm:px-12 sm:py-16 [&_:focus-visible]:outline-brand-contrast">
+          <section className="reveal rounded-3xl bg-brand px-6 py-12 text-center text-brand-contrast sm:px-12 sm:py-16 [&_:focus-visible]:outline-brand-contrast">
             <h2 className="text-[clamp(2.25rem,8vw,4rem)]">{t.book.title}</h2>
             <OpenStatus status={statusText(site, now)} className="mt-4 justify-center" />
             <p className="mt-8">

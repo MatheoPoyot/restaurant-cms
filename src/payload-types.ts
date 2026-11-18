@@ -218,7 +218,8 @@ export interface RestaurantSetting {
   logo?: (number | null) | Media;
   cover?: (number | null) | Media;
   primaryColor?: string | null;
-  font?: ('playfair' | 'fraunces' | 'cormorant' | 'dm-serif' | 'bricolage') | null;
+  theme: 'printed' | 'minimal' | 'street' | 'gastro' | 'brasserie';
+  font?: ('playfair' | 'fraunces' | 'cormorant' | 'dm-serif' | 'bricolage' | 'anton' | 'poiret') | null;
   gallery?: (number | Media)[] | null;
   address?: string | null;
   phone?: string | null;
@@ -803,6 +804,7 @@ export interface RestaurantSettingsSelect<T extends boolean = true> {
   logo?: T;
   cover?: T;
   primaryColor?: T;
+  theme?: T;
   font?: T;
   gallery?: T;
   address?: T;

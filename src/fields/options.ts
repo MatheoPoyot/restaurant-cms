@@ -42,5 +42,17 @@ export const FONTS = [
   { label: 'Cormorant (raffiné, gastronomique)', value: 'cormorant' },
   { label: 'DM Serif Display (bistrot, affirmé)', value: 'dm-serif' },
   { label: 'Bricolage Grotesque (moderne, street food)', value: 'bricolage' },
+  { label: 'Anton (très gras, street food)', value: 'anton' },
+  { label: 'Poiret One (Art déco, brasserie)', value: 'poiret' },
 ] as const
 export type FontKey = (typeof FONTS)[number]['value']
+
+// Visual themes of the public site (tokens in src/app/(frontend)/styles.css, papers in src/lib/theme.ts).
+export const THEMES = [
+  { label: 'Carte imprimée (papier, filets, rubriques numérotées)', value: 'printed' },
+  { label: 'Minimal clair (blanc, angles nets, épuré)', value: 'minimal' },
+  { label: 'Street food audacieux (crème, contrastes forts, ombres franches)', value: 'street' },
+  { label: 'Gastronomique sombre (toujours sombre, dorés discrets)', value: 'gastro' },
+  { label: 'Brasserie rétro (Art déco, filets doubles)', value: 'brasserie' },
+] as const
+export type ThemeKey = (typeof THEMES)[number]['value']

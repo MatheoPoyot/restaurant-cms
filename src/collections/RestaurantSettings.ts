@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { activeTenant, enforceTenantRole, hiddenBelow, isSuperAdmin, relId, tenantCreate, tenantRead, tenantsWithRole, tenantWrite } from '@/access/roles'
-import { FONTS, WEEKDAYS } from '@/fields/options'
+import { FONTS, THEMES, WEEKDAYS } from '@/fields/options'
 import { validateDay, validateHexColor, validateTime, validateTimezone } from '@/fields/validators'
 import { LOCALE_LABELS, LOCALES } from '@/i18n/locales'
 import type { User } from '@/payload-types'
@@ -63,6 +63,14 @@ export const RestaurantSettings: CollectionConfig = {
               type: 'text',
               defaultValue: '#7c2d12',
               validate: validateHexColor,
+            },
+            {
+              name: 'theme',
+              label: 'Thème du site',
+              type: 'select',
+              required: true,
+              defaultValue: 'printed',
+              options: [...THEMES],
             },
             {
               name: 'font',

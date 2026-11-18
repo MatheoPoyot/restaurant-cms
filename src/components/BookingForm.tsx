@@ -43,7 +43,7 @@ export function BookingForm({ tenant, locale, day, partySize, groups, t, siteKey
 
   if (state.status === 'success') {
     return (
-      <div ref={done} tabIndex={-1} role="status" className="mt-10 rounded-[2rem] border border-line bg-surface p-8 text-center sm:p-12">
+      <div ref={done} tabIndex={-1} role="status" className="mt-10 rounded-3xl border border-line bg-surface p-8 text-center sm:p-12">
         <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand text-brand-contrast">
           <Check aria-hidden className="size-7" />
         </span>

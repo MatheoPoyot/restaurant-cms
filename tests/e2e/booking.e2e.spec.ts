@@ -75,8 +75,13 @@ test.describe('in dark mode', () => {
     await page.goto(`${base}/sakura-ramen/fr`)
     const color = (selector: string, prop: 'backgroundColor' | 'color') =>
       page.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], prop)
-    expect(await color('body', 'backgroundColor')).toBe('rgb(22, 19, 16)')
-    expect(await color('body', 'color')).toBe('rgb(241, 233, 222)')
+    // Whatever the restaurant's theme: dark page, light text, readable footer.
+    const brightness = (rgb: string) => {
+      const [r, g, b] = rgb.match(/\d+/g)!.map(Number)
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+    }
+    expect(brightness(await color('body', 'backgroundColor'))).toBeLessThan(0.1)
+    expect(brightness(await color('body', 'color'))).toBeGreaterThan(0.85)
     expect(await color('footer', 'color')).toBe('rgb(246, 241, 233)')
   })
 })

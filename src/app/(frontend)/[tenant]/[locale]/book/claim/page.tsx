@@ -65,7 +65,7 @@ export default async function ClaimPage({ params, searchParams }: Props) {
   return (
     <div className="container-site max-w-2xl py-12 sm:py-20">
       <h1 className="text-[clamp(2.5rem,10vw,4.5rem)] leading-[0.95]">{t.waitlist.claimTitle}</h1>
-      <div className="mt-8 rounded-[2rem] border border-line bg-surface p-6 sm:p-10">{body}</div>
+      <div className="mt-8 rounded-3xl border border-line bg-surface p-6 sm:p-10">{body}</div>
     </div>
   )
 }

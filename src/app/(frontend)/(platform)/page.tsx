@@ -33,7 +33,7 @@ export default async function PlatformHome() {
             const cover = asMedia(s.cover)
             const brand = s.primaryColor ?? '#7c2d12'
             return (
-              <li key={s.id} className={`brand-scope group relative ${headingFont(s.font).variable}`} style={brandVars(brand)}>
+              <li key={s.id} className={`brand-scope group relative ${headingFont(s.font).variable}`} style={brandVars(brand, s.theme ?? 'printed')}>
                 <div className="overflow-hidden rounded-[1.75rem] bg-night">
                   {cover ? (
                     <MediaImage
