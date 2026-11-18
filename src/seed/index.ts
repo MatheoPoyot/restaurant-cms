@@ -3,7 +3,7 @@ import sharp from 'sharp'
 
 import type { Locale } from '@/i18n/locales'
 import type { Dish, RestaurantSetting } from '@/payload-types'
-import { addDays, dayInZone } from '@/reservations/slots'
+import { addDays, dayInZone, weekdayOf } from '@/reservations/slots'
 
 import { RESTAURANTS, type SeedRestaurant } from './data'
 
@@ -288,6 +288,34 @@ async function seedRestaurant(payload: Payload, r: SeedRestaurant, index: number
     content: paragraphs([`${r.name} can be booked for private events, from 15 to 60 guests.`, 'Contact us for a quote.']),
     _status: 'published',
   }))
+
+  // 60 days of past services, so the statistics screen has something to show.
+  const rnd = random(index * 7919)
+  const outcomes = ['seated', 'seated', 'seated', 'seated', 'seated', 'seated', 'seated', 'no-show', 'cancelled'] as const
+  const names = ['Martin', 'Bernard', 'Dubois', 'Thomas', 'Robert', 'Petit', 'Durand', 'Leroy', 'Moreau', 'Simon']
+  for (let back = 60; back >= 1; back--) {
+    const day = addDays(today, -back)
+    for (const service of r.services) {
+      if (!service.days.includes(weekdayOf(day))) continue
+      const tables = 2 + Math.floor(rnd() * 5)
+      for (let k = 0; k < tables; k++) {
+        await payload.create({
+          collection: 'reservations',
+          data: {
+            tenant: tenant.id,
+            day,
+            time: service.opens,
+            partySize: 1 + Math.floor(rnd() * 5),
+            name: `${names[Math.floor(rnd() * names.length)]} (démo)`,
+            status: outcomes[Math.floor(rnd() * outcomes.length)],
+            source: rnd() < 0.7 ? 'online' : 'staff',
+            locale: 'fr',
+          },
+          context: { skipEmails: true },
+        })
+      }
+    }
+  }
 
   // A few bookings so the admin and the iCal feed are not empty.
   const guests = [

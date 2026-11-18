@@ -145,7 +145,8 @@ export const Reservations: CollectionConfig = {
     defaultColumns: ['day', 'time', 'name', 'partySize', 'status'],
     listSearchableFields: ['name', 'email', 'phone'],
   },
-  defaultSort: 'startsAt',
+  // Most recent and upcoming first: history piles up over time.
+  defaultSort: '-startsAt',
   access: {
     // Never public: guests book through the server action, which validates everything first.
     read: tenantRead(false),

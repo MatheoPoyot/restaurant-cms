@@ -36,6 +36,7 @@ import { ServiceShortcut as ServiceShortcut_f3d79ffaa892082545a8cb2d88531b80 } f
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { ServiceView as ServiceView_ad3e27291416f1a56784160d533bb966 } from '../../../components/admin/ServiceView'
+import { StatsView as StatsView_0b84f090b9d2570a8fedbffad015a4f7 } from '../../../components/admin/StatsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -78,5 +79,6 @@ export const importMap = {
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,
   "/components/admin/ServiceView#ServiceView": ServiceView_ad3e27291416f1a56784160d533bb966,
+  "/components/admin/StatsView#StatsView": StatsView_0b84f090b9d2570a8fedbffad015a4f7,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -1,18 +1,14 @@
-import { DefaultTemplate } from '@payloadcms/next/templates'
-import { getTenantFromCookie } from '@payloadcms/plugin-multi-tenant/utilities'
-import { Gutter } from '@payloadcms/ui'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
-import { isSuperAdmin, tenantsWithRole } from '@/access/roles'
 import { formatDay } from '@/lib/format'
-import type { Reservation, User } from '@/payload-types'
+import type { Reservation } from '@/payload-types'
 import { addDays, dayInZone } from '@/reservations/slots'
 import { coversOf, groupByService } from '@/service/day'
 
 import { setReservationStatus, toggleDishAvailability } from './serviceActions'
+import { AdminPage, currentTenant, requireUser } from './shared'
 
 const STATUS_LABELS: Record<Reservation['status'], string> = {
   pending: 'En attente',
@@ -38,34 +34,18 @@ const ACTIONS: Partial<Record<Reservation['status'], { status: Reservation['stat
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /** /admin/service: the day's bookings by service, one-tap statuses, and sold-out switches. */
-export async function ServiceView({ initPageResult, params, searchParams }: AdminViewServerProps) {
-  const { req, permissions, locale, visibleEntities } = initPageResult
-  const user = req.user as (User & { collection: 'users' }) | null
-  if (!user) redirect('/admin/login?redirect=%2Fadmin%2Fservice')
-  const { payload } = req
+export async function ServiceView(props: AdminViewServerProps) {
+  const user = requireUser(props, '/admin/service')
+  const { payload } = props.initPageResult.req
+  const { searchParams } = props
   const asUser = { user, overrideAccess: false } as const
-
   const page = (children: ReactNode) => (
-    <DefaultTemplate
-      i18n={req.i18n}
-      locale={locale}
-      params={params}
-      payload={payload}
-      permissions={permissions}
-      searchParams={searchParams}
-      user={user}
-      visibleEntities={visibleEntities}
-    >
-      <Gutter className="service">{children}</Gutter>
-    </DefaultTemplate>
+    <AdminPage props={props} user={user} className="service">
+      {children}
+    </AdminPage>
   )
 
-  // The restaurant picked in the sidebar selector, if the user may work there.
-  const allowed = isSuperAdmin(user)
-    ? (await payload.find({ collection: 'tenants', depth: 0, pagination: false, ...asUser })).docs.map((t) => t.id)
-    : tenantsWithRole(user, 'staff')
-  const selected = getTenantFromCookie(req.headers, 'number')
-  const tenantId = typeof selected === 'number' && allowed.includes(selected) ? selected : allowed[0]
+  const tenantId = await currentTenant(props, user, 'staff')
   if (tenantId === undefined) return page(<p>Votre compte n’est rattaché à aucun restaurant.</p>)
 
   const [tenant, { docs: settingsDocs }] = await Promise.all([

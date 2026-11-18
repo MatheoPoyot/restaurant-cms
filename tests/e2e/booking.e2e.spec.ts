@@ -139,7 +139,7 @@ test('staff only get the reservations in the admin, and can still manage their a
   for (const hidden of ['Plats', 'Cartes', 'Images', 'Utilisateurs', 'Restaurants', 'Réglages du restaurant'])
     await expect(main.getByText(hidden, { exact: true })).toHaveCount(0)
 
-  await page.goto(`${base}/admin/collections/reservations`)
+  await page.goto(`${base}/admin/collections/reservations?search=Camille`)
   await expect(page.getByText('Camille Martin').first()).toBeVisible()
   // Hidden collections are not reachable by URL either.
   await page.goto(`${base}/admin/collections/dishes`)

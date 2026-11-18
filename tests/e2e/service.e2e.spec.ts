@@ -62,3 +62,17 @@ test.describe('service screen on a phone', () => {
     await expect(row.getByRole('button', { name: 'Disponible' })).toBeVisible()
   })
 })
+
+test('owners get the statistics, floor staff do not', async ({ page }) => {
+  await adminLogin(page, 'owner@le-petit-bistrot.test')
+  await page.goto(`${base}/admin/stats?days=90`)
+  await expect(page.getByRole('heading', { name: 'Statistiques' })).toBeVisible()
+  await expect(page.locator('.stats__tile')).toHaveCount(4)
+  await page.getByText('Voir les données').click()
+  await expect(page.locator('.stats__data table tbody tr').first()).toBeVisible()
+
+  await page.context().clearCookies()
+  await adminLogin(page, 'staff@le-petit-bistrot.test')
+  await page.goto(`${base}/admin/stats`)
+  await expect(page.getByText('réservées aux propriétaires')).toBeVisible()
+})
