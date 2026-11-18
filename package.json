@@ -24,6 +24,7 @@
     "@date-fns/tz": "1.2.0",
     "@payloadcms/db-postgres": "3.93.0",
     "@payloadcms/email-nodemailer": "3.93.0",
+    "@payloadcms/live-preview-react": "3.93.0",
     "@payloadcms/next": "3.93.0",
     "@payloadcms/plugin-multi-tenant": "3.93.0",
     "@payloadcms/plugin-seo": "3.93.0",

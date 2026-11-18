@@ -2,15 +2,17 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
 import { editorContentAccess, enforceTenantRole, hiddenBelow, publishedInActiveTenant } from '@/access/roles'
+import { previewUrl } from '@/lib/preview'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Actu / événement', plural: 'Actus & événements' },
-  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedAt', '_status'] },
+  admin: { hidden: hiddenBelow('editor'), livePreview: { url: previewUrl('/news') }, useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedAt', '_status'] },
   defaultSort: '-publishedAt',
   access: editorContentAccess(publishedInActiveTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },
-  versions: { drafts: true, maxPerDoc: 20 },
+  // Autosave feeds the admin live preview while the editor types.
+  versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 20 },
   // A slug only has to be unique inside one restaurant.
   indexes: [{ fields: ['tenant', 'slug'], unique: true }],
   fields: [

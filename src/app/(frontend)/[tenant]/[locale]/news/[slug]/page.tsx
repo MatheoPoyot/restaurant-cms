@@ -4,6 +4,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
+import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { draftReader } from '@/lib/draft'
+import { serverUrl } from '@/reservations/context'
+
 import { MediaImage } from '@/components/MediaImage'
 import { RichText } from '@/components/RichText'
 import { formatDate, formatDateTime } from '@/lib/format'
@@ -14,8 +18,11 @@ export const revalidate = 60
 type Props = { params: Promise<{ tenant: string; locale: string; slug: string }> }
 
 const getPost = cache(async (site: Site, slug: string) => {
+  const reader = await draftReader()
   const { docs } = await site.payload.find({
     collection: 'posts',
+    // Draft mode: the editor's latest draft, read with their own rights.
+    ...(reader ? { draft: true, user: reader } : {}),
     where: { tenant: { equals: site.tenant.id }, slug: { equals: slug } },
     limit: 1,
     depth: 1,
@@ -44,12 +51,14 @@ export default async function PostPage({ params }: Props) {
   if (!site) notFound()
   const post = await getPost(site, slug)
   if (!post) notFound()
+  const reader = await draftReader()
   const tz = site.settings.timezone
   const cover = asMedia(post.cover)
   const isEvent = post.kind === 'event' && post.eventStart
 
   return (
     <article className="pb-8">
+      {reader ? <LivePreviewListener serverURL={serverUrl()} /> : null}
       <header className="container-site max-w-3xl pt-10 sm:pt-16">
         <Link href={`${site.base}/news`} className="inline-flex min-h-11 items-center gap-2 font-semibold">
           <ArrowLeft aria-hidden className="size-4" /> {site.t.back}

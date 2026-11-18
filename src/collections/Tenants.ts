@@ -8,6 +8,7 @@ export const RESERVED_TENANT_SLUGS = [
   'api',
   'media',
   'next',
+  'preview',
   '_next',
   'favicon.ico',
   'robots.txt',
