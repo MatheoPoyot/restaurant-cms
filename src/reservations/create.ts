@@ -44,11 +44,14 @@ export async function findActiveTenant(payload: Payload, slug: string): Promise<
   return settings.docs[0] ? { tenant, settings: settings.docs[0] } : null
 }
 
+/** Statuses that occupy seats: guests who arrived still sit at their table. */
+export const HOLDS_TABLE = ['pending', 'confirmed', 'seated'] as const
+
 /** Covers already booked per start time for one day (pending + confirmed). */
 export async function coversByTime(payload: Payload, tenantId: number, day: string, req?: { transactionID?: number | string }) {
   const { docs } = await payload.find({
     collection: 'reservations',
-    where: { tenant: { equals: tenantId }, day: { equals: day }, status: { in: ['pending', 'confirmed'] } },
+    where: { tenant: { equals: tenantId }, day: { equals: day }, status: { in: [...HOLDS_TABLE] } },
     select: { time: true, partySize: true },
     pagination: false,
     depth: 0,

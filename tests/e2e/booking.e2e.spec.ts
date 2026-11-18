@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test'
 
 import { addDays, dayInZone } from '../../src/reservations/slots'
 
+import { adminLogin, base } from './helpers'
+
 // Runs against the demo data: `pnpm seed` first. Turnstile uses Cloudflare's always-pass test keys.
-const base = 'http://localhost:3000'
 const day = addDays(dayInZone(new Date(), 'Europe/Paris'), 3)
 const email = `e2e-${Date.now()}@example.test`
 
@@ -102,14 +103,6 @@ test('the guest cancels from the signed link in the email', async ({ page }) => 
   await page.goto(`${base}/pizzeria-nonna/fr/book/cancel?token=${cancelToken(docs[0].id)}`)
   await expect(page.getByText('invalide ou la réservation est déjà annulée')).toBeVisible()
 })
-
-async function adminLogin(page: import('@playwright/test').Page, email: string) {
-  await page.goto(`${base}/admin/login`)
-  await page.fill('#field-email', email)
-  await page.fill('#field-password', process.env.SEED_PASSWORD!)
-  await page.click('button[type="submit"]')
-  await page.waitForURL(`${base}/admin`)
-}
 
 test('staff only get the reservations in the admin, and can still manage their account', async ({ page }) => {
   await adminLogin(page, 'staff@pizzeria-nonna.test')

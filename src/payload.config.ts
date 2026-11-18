@@ -49,6 +49,11 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' – Restaurant CMS' },
+    components: {
+      views: { service: { Component: '/components/admin/ServiceView#ServiceView', path: '/service' } },
+      afterNavLinks: ['/components/admin/AdminNavLinks#AdminNavLinks'],
+      beforeDashboard: ['/components/admin/ServiceShortcut#ServiceShortcut'],
+    },
     importMap: { baseDir: path.resolve(dirname) },
   },
   collections: [Tenants, Users, RestaurantSettings, Media, Dishes, Menus, SetMenus, Posts, Pages, Reservations],

@@ -500,7 +500,7 @@ export interface Reservation {
   day: string;
   time: string;
   partySize: number;
-  status: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'seated' | 'no-show';
   name: string;
   email?: string | null;
   phone?: string | null;

@@ -46,7 +46,9 @@ const sendEmails: CollectionAfterChangeHook<Reservation> = async ({ doc, previou
   try {
     const { tenant, settings } = await loadTenantContext(req, relId(doc.tenant)!)
     const locale = doc.locale ?? 'fr'
-    const kind = EMAIL_FOR_STATUS[doc.status]
+    // Undoing a "seated" / "no-show" click during service must not re-send a confirmation email.
+    const undo = previousDoc?.status === 'seated' || previousDoc?.status === 'no-show'
+    const kind = undo ? undefined : EMAIL_FOR_STATUS[doc.status]
     if (kind && doc.email) {
       const cancelUrl = `${serverUrl()}/${tenant.slug}/${locale}/book/cancel?token=${cancelToken(doc.id)}`
       await req.payload.sendEmail({ to: doc.email, ...customerEmail(kind, doc, tenant.name, cancelUrl) })
@@ -151,6 +153,8 @@ export const Reservations: CollectionConfig = {
         { label: 'Confirmée', value: 'confirmed' },
         { label: 'Refusée', value: 'declined' },
         { label: 'Annulée', value: 'cancelled' },
+        { label: 'Arrivée', value: 'seated' },
+        { label: 'Absent (no-show)', value: 'no-show' },
       ],
       admin: { position: 'sidebar' },
     },

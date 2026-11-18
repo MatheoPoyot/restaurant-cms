@@ -1,0 +1,64 @@
+import { expect, test } from '@playwright/test'
+
+import { addDays, dayInZone } from '../../src/reservations/slots'
+
+import { adminLogin, base } from './helpers'
+
+const day = addDays(dayInZone(new Date(), 'Europe/Paris'), 2)
+const guest = `Service E2E ${Date.now()}`
+
+// The test brings its own booking: seed dates drift with time.
+async function localApi() {
+  const { getPayload } = await import('payload')
+  const { default: config } = await import('../../src/payload.config')
+  return getPayload({ config })
+}
+let bookingId: number | undefined
+
+test.beforeAll(async () => {
+  const payload = await localApi()
+  const { docs } = await payload.find({ collection: 'tenants', where: { slug: { equals: 'pizzeria-nonna' } }, limit: 1 })
+  const doc = await payload.create({
+    collection: 'reservations',
+    data: { tenant: docs[0].id, day, time: '20:00', partySize: 2, name: guest, status: 'confirmed' },
+    context: { skipEmails: true },
+  })
+  bookingId = doc.id
+})
+
+test.afterAll(async () => {
+  if (bookingId) await (await localApi()).delete({ collection: 'reservations', id: bookingId })
+})
+
+test.describe('service screen on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('staff mark a guest as arrived, then undo', async ({ page }) => {
+    await adminLogin(page, 'staff@pizzeria-nonna.test')
+    // On a phone the sidebar is closed: the dashboard shortcut is the way in.
+    await page.locator('a.service-shortcut').click()
+    await expect(page).toHaveURL(/\/admin\/service/)
+    await page.goto(`${base}/admin/service?day=${day}&tab=bookings`)
+    const row = page.locator('li.service__item', { hasText: guest })
+    await row.getByRole('button', { name: 'Arrivé' }).click()
+    await expect(row.locator('.service__pill')).toHaveText('Arrivée')
+    await row.getByRole('button', { name: 'Annuler l’arrivée' }).click()
+    await expect(row.locator('.service__pill')).toHaveText('Confirmée')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  })
+
+  test('staff mark a dish as sold out and it leaves the public menu', async ({ page }) => {
+    await adminLogin(page, 'staff@pizzeria-nonna.test')
+    await page.goto(`${base}/admin/service?day=${day}&tab=menu`)
+    const row = page.locator('li.service__item', { hasText: 'Diavola' })
+    await row.getByRole('button', { name: 'Disponible' }).click()
+    await expect(row.getByRole('button', { name: 'Épuisé' })).toBeVisible()
+
+    const menu = await page.context().newPage()
+    await menu.goto(`${base}/pizzeria-nonna/fr/menu`)
+    await expect(menu.getByRole('heading', { name: 'Diavola' })).toHaveCount(0)
+
+    await row.getByRole('button', { name: 'Épuisé' }).click()
+    await expect(row.getByRole('button', { name: 'Disponible' })).toBeVisible()
+  })
+})

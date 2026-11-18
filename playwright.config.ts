@@ -33,6 +33,8 @@ export default defineConfig({
     },
   ],
   timeout: 60_000,
+  // `next dev` compiles routes and server actions on first use: give assertions room.
+  expect: { timeout: 10_000 },
   webServer: {
     command: 'pnpm dev',
     timeout: 180_000,
