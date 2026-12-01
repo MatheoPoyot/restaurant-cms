@@ -41,7 +41,8 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
       depth: 1,
       ...query,
     }),
-    payload.find({ collection: 'menus', where: { tenant: { equals: site.tenant.id } }, sort: 'order', limit: 1, depth: 1, ...query }),
+    // Depth 2: menu → dishes → their photo.
+    payload.find({ collection: 'menus', where: { tenant: { equals: site.tenant.id } }, sort: 'order', limit: 1, depth: 2, ...query }),
   ])
 
   const signature = (menus.docs[0]?.sections ?? [])
@@ -50,6 +51,8 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
     .slice(0, 5)
   const gallery = (s.gallery ?? []).filter((m): m is Media => typeof m === 'object')
   const cover = asMedia(s.cover)
+  // The first gallery picture already illustrates « La maison »: the mosaic shows the others.
+  const mosaic = s.about && gallery[0] ? gallery.slice(1) : gallery
   const booking = s.reservations?.enabled
   const today = servicesOnDay(s.services ?? [], s.closures ?? [], dayInZone(now, s.timezone))
   const directions = directionsUrl(s)
@@ -176,15 +179,15 @@ export default async function HomePage({ params }: { params: Promise<{ tenant: s
           </section>
         ) : null}
 
-        {gallery.length > 1 ? (
+        {mosaic.length > 1 ? (
           <section aria-labelledby="gallery" className="reveal">
             <SectionHeading id="gallery" title={t.home.gallery} more={{ href: `${base}/info`, label: t.seeAll }} />
             {/* Mosaic with a large first picture once there are enough of them, otherwise an even grid. */}
-            <ul className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 ${gallery.length >= 5 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-              {gallery.slice(0, 5).map((m, i) => {
-                const big = i === 0 && gallery.length >= 5
+            <ul className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 ${mosaic.length >= 4 ? 'sm:grid-cols-4' : mosaic.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+              {mosaic.slice(0, 5).map((m, i) => {
+                const big = i === 0 && mosaic.length >= 5
                 // Odd count on the 2-column phone grid: the first picture takes the full width.
-                const wide = !big && i === 0 && Math.min(gallery.length, 5) % 2 === 1
+                const wide = !big && i === 0 && Math.min(mosaic.length, 5) % 2 === 1
                 return (
                   <li key={m.id} className={big ? 'col-span-2 row-span-2' : wide ? 'col-span-2 sm:col-span-1' : ''}>
                     <MediaImage

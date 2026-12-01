@@ -454,6 +454,13 @@
   }
 }
 
+/* Poiret One is a hairline display face: fine for big titles, unreadable for dish names at 20 px. */
+[data-heading-font='poiret'] .dish-name {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
 /* Entrance on scroll, no JavaScript: only where supported and when motion is welcome. */
 @keyframes reveal {
   from {

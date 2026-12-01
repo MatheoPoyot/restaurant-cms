@@ -56,6 +56,7 @@ export default async function SiteLayout({ children, params }: { children: React
     <html lang={site.locale} className={`${bodyFont.variable} ${headingFont(site.settings.font).variable}`}>
       <body
         data-site-theme={site.settings.theme ?? 'printed'}
+        data-heading-font={site.settings.font ?? 'playfair'}
         style={brandVars(site.settings.primaryColor ?? '#7c2d12', site.settings.theme ?? 'printed')}
         className="brand-scope flex min-h-dvh flex-col bg-paper font-sans text-ink"
       >

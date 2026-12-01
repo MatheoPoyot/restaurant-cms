@@ -13,8 +13,11 @@ type SeedDish = {
   extras?: { amount: number; label: L }[]
   allergens?: string[]
   diets?: string[]
-  photo?: boolean
+  /** File name in src/seed/photos, without .jpg. */
+  photo?: string
 }
+
+type SeedPhoto = { file: string; alt: L }
 
 export type SeedRestaurant = {
   name: string
@@ -29,7 +32,8 @@ export type SeedRestaurant = {
   cuisine: L
   tagline: L
   about: L
-  coverAlt: L
+  cover: SeedPhoto
+  gallery: SeedPhoto[]
   address: string
   phone: string
   coords: [number, number]
@@ -37,7 +41,7 @@ export type SeedRestaurant = {
   dishes: SeedDish[]
   menus: { title: L; days?: Weekday[]; from?: string; until?: string; sections: { title: L; dishes: string[] }[] }[]
   setMenu: { name: L; description: L; price: number; courses: { title: L; dishes: string[] }[] }
-  posts: { slug: string; kind: 'news' | 'event'; title: L; excerpt: L; body: LList }[]
+  posts: { slug: string; kind: 'news' | 'event'; title: L; excerpt: L; body: LList; photo: string }[]
 }
 
 const TUE_SAT: Weekday[] = ['tue', 'wed', 'thu', 'fri', 'sat']
@@ -63,7 +67,12 @@ export const RESTAURANTS: SeedRestaurant[] = [
       fr: 'Depuis 1998, notre bistrot de quartier sert une cuisine de saison avec les produits des maraîchers voisins.\nLa carte change chaque semaine, l’ardoise chaque jour.',
       en: 'Since 1998, our neighbourhood bistro has served seasonal food made with produce from nearby growers.\nThe menu changes every week, the chalkboard every day.',
     },
-    coverAlt: { fr: 'Salle du bistrot aux tons chauds', en: 'Warm-toned bistro dining room' },
+    cover: { file: 'bistrot-salle', alt: { fr: 'Salle du bistrot aux tons chauds', en: 'Warm-toned bistro dining room' } },
+    gallery: [
+      { file: 'bistrot-terrasse', alt: { fr: 'La terrasse sur la rue', en: 'The street terrace' } },
+      { file: 'bistrot-service', alt: { fr: 'La salle pendant le service', en: 'The dining room during service' } },
+      { file: 'bistrot-boeuf', alt: { fr: 'Bœuf bourguignon', en: 'Beef bourguignon' } },
+    ],
     address: '12 rue des Lilas\n69001 Lyon',
     phone: '04 00 00 00 01',
     coords: [45.7676, 4.8344],
@@ -72,13 +81,13 @@ export const RESTAURANTS: SeedRestaurant[] = [
       { label: dinner, days: TUE_SAT, opens: '19:00', lastSeating: '21:30', closes: '22:30' },
     ],
     dishes: [
-      { key: 'oeuf', name: { fr: 'Œuf parfait, crème de champignons', en: 'Slow-cooked egg, mushroom cream' }, description: { fr: 'Œuf bio cuit à 64 °C, champignons des bois.', en: 'Organic egg cooked at 64 °C, wild mushrooms.' }, prices: [{ amount: 9 }], allergens: ['eggs', 'milk'], diets: ['vegetarian', 'gluten-free'], photo: true },
-      { key: 'terrine', name: { fr: 'Terrine de campagne maison', en: 'Homemade country terrine' }, description: { fr: 'Pickles et pain au levain.', en: 'Pickles and sourdough bread.' }, prices: [{ amount: 8.5 }], allergens: ['gluten', 'mustard', 'sulphites'] },
-      { key: 'boeuf', name: { fr: 'Bœuf bourguignon', en: 'Beef bourguignon' }, description: { fr: 'Mijoté 7 heures, purée de pommes de terre.', en: 'Simmered for 7 hours, mashed potatoes.' }, prices: [{ amount: 21 }], allergens: ['milk', 'celery', 'sulphites'], photo: true },
-      { key: 'quenelle', name: { fr: 'Quenelle de brochet, sauce Nantua', en: 'Pike quenelle, Nantua sauce' }, description: { fr: 'La spécialité lyonnaise.', en: 'The Lyon classic.' }, prices: [{ amount: 19.5 }], allergens: ['gluten', 'eggs', 'fish', 'crustaceans', 'milk'] },
-      { key: 'risotto', name: { fr: 'Risotto de petit épeautre aux légumes', en: 'Einkorn risotto with vegetables' }, description: { fr: 'Légumes du marché, parmesan.', en: 'Market vegetables, parmesan.' }, prices: [{ amount: 17 }], allergens: ['gluten', 'milk'], diets: ['vegetarian'] },
-      { key: 'tarte', name: { fr: 'Tarte fine aux pommes', en: 'Thin apple tart' }, description: { fr: 'Glace vanille.', en: 'Vanilla ice cream.' }, prices: [{ amount: 8 }], allergens: ['gluten', 'milk', 'eggs'], diets: ['vegetarian'], photo: true },
-      { key: 'vin', name: { fr: 'Côtes-du-Rhône nature', en: 'Natural Côtes-du-Rhône' }, description: { fr: 'Domaine des Fous, rouge.', en: 'Domaine des Fous, red.' }, prices: [{ amount: 6, label: { fr: 'Verre', en: 'Glass' } }, { amount: 32, label: { fr: 'Bouteille', en: 'Bottle' } }], allergens: ['sulphites'], diets: ['vegan'] },
+      { key: 'oeuf', name: { fr: 'Œuf parfait, crème de champignons', en: 'Slow-cooked egg, mushroom cream' }, description: { fr: 'Œuf bio cuit à 64 °C, champignons des bois.', en: 'Organic egg cooked at 64 °C, wild mushrooms.' }, prices: [{ amount: 9 }], allergens: ['eggs', 'milk'], diets: ['vegetarian', 'gluten-free'] , photo: 'bistrot-oeuf' },
+      { key: 'terrine', name: { fr: 'Terrine de campagne maison', en: 'Homemade country terrine' }, description: { fr: 'Pickles et pain au levain.', en: 'Pickles and sourdough bread.' }, prices: [{ amount: 8.5 }], allergens: ['gluten', 'mustard', 'sulphites'] , photo: 'bistrot-terrine' },
+      { key: 'boeuf', name: { fr: 'Bœuf bourguignon', en: 'Beef bourguignon' }, description: { fr: 'Mijoté 7 heures, purée de pommes de terre.', en: 'Simmered for 7 hours, mashed potatoes.' }, prices: [{ amount: 21 }], allergens: ['milk', 'celery', 'sulphites'] , photo: 'bistrot-boeuf' },
+      { key: 'quenelle', name: { fr: 'Quenelle de brochet, sauce Nantua', en: 'Pike quenelle, Nantua sauce' }, description: { fr: 'La spécialité lyonnaise.', en: 'The Lyon classic.' }, prices: [{ amount: 19.5 }], allergens: ['gluten', 'eggs', 'fish', 'crustaceans', 'milk'] , photo: 'bistrot-quenelle' },
+      { key: 'risotto', name: { fr: 'Risotto de petit épeautre aux légumes', en: 'Einkorn risotto with vegetables' }, description: { fr: 'Légumes du marché, parmesan.', en: 'Market vegetables, parmesan.' }, prices: [{ amount: 17 }], allergens: ['gluten', 'milk'], diets: ['vegetarian'] , photo: 'bistrot-risotto' },
+      { key: 'tarte', name: { fr: 'Tarte fine aux pommes', en: 'Thin apple tart' }, description: { fr: 'Glace vanille.', en: 'Vanilla ice cream.' }, prices: [{ amount: 8 }], allergens: ['gluten', 'milk', 'eggs'], diets: ['vegetarian'] , photo: 'bistrot-tarte' },
+      { key: 'vin', name: { fr: 'Côtes-du-Rhône nature', en: 'Natural Côtes-du-Rhône' }, description: { fr: 'Domaine des Fous, rouge.', en: 'Domaine des Fous, red.' }, prices: [{ amount: 6, label: { fr: 'Verre', en: 'Glass' } }, { amount: 32, label: { fr: 'Bouteille', en: 'Bottle' } }], allergens: ['sulphites'], diets: ['vegan'] , photo: 'bistrot-vin' },
     ],
     menus: [
       {
@@ -101,8 +110,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
       ],
     },
     posts: [
-      { slug: 'nouvelle-carte-automne', kind: 'news', title: { fr: 'La carte d’automne est arrivée', en: 'The autumn menu is here' }, excerpt: { fr: 'Champignons, courges et gibier font leur retour.', en: 'Mushrooms, squash and game are back.' }, body: { fr: ['Champignons, courges et gibier font leur grand retour à la carte.', 'Venez goûter notre nouveau lièvre à la royale !'], en: ['Mushrooms, squash and game are back on the menu.', 'Come and try our new hare à la royale!'] } },
-      { slug: 'soiree-beaujolais', kind: 'event', title: { fr: 'Soirée Beaujolais nouveau', en: 'Beaujolais Nouveau night' }, excerpt: { fr: 'Dégustation avec le vigneron et assiette de charcuterie.', en: 'Tasting with the winemaker and a charcuterie board.' }, body: { fr: ['Le vigneron vient nous présenter sa cuvée 2026.', 'Réservation conseillée.'], en: ['The winemaker comes to present his 2026 vintage.', 'Booking recommended.'] } },
+      { slug: 'nouvelle-carte-automne', kind: 'news', title: { fr: 'La carte d’automne est arrivée', en: 'The autumn menu is here' }, excerpt: { fr: 'Champignons, courges et gibier font leur retour.', en: 'Mushrooms, squash and game are back.' }, body: { fr: ['Champignons, courges et gibier font leur grand retour à la carte.', 'Venez goûter notre nouveau lièvre à la royale !'], en: ['Mushrooms, squash and game are back on the menu.', 'Come and try our new hare à la royale!'] } , photo: 'bistrot-champignons' },
+      { slug: 'soiree-beaujolais', kind: 'event', title: { fr: 'Soirée Beaujolais nouveau', en: 'Beaujolais Nouveau night' }, excerpt: { fr: 'Dégustation avec le vigneron et assiette de charcuterie.', en: 'Tasting with the winemaker and a charcuterie board.' }, body: { fr: ['Le vigneron vient nous présenter sa cuvée 2026.', 'Réservation conseillée.'], en: ['The winemaker comes to present his 2026 vintage.', 'Booking recommended.'] } , photo: 'bistrot-degustation' },
     ],
   },
   {
@@ -122,7 +131,12 @@ export const RESTAURANTS: SeedRestaurant[] = [
       en: 'Our Neapolitan grandmother’s recipes, with produce imported straight from Campania.',
       it: 'Le ricette della nostra nonna napoletana, con prodotti importati direttamente dalla Campania.',
     },
-    coverAlt: { fr: 'Four à bois de la pizzeria', en: 'The pizzeria’s wood-fired oven', it: 'Il forno a legna della pizzeria' },
+    cover: { file: 'pizzeria-four', alt: { fr: 'Four à bois de la pizzeria', en: 'The pizzeria’s wood-fired oven', it: 'Il forno a legna della pizzeria' } },
+    gallery: [
+      { file: 'pizzeria-pizzaiolo', alt: { fr: 'Le pizzaiolo au four', en: 'The pizzaiolo at the oven', it: 'Il pizzaiolo al forno' } },
+      { file: 'pizzeria-enfournement', alt: { fr: 'Une pizza dans le four à bois', en: 'A pizza in the wood-fired oven', it: 'Una pizza nel forno a legna' } },
+      { file: 'pizzeria-margherita-2', alt: { fr: 'Margherita tout juste sortie du four', en: 'A margherita fresh from the oven', it: 'Margherita appena sfornata' } },
+    ],
     address: '3 place du Marché\n13002 Marseille',
     phone: '04 00 00 00 02',
     coords: [43.2965, 5.3698],
@@ -131,11 +145,11 @@ export const RESTAURANTS: SeedRestaurant[] = [
       { label: dinner, days: EVERY_DAY, opens: '19:00', lastSeating: '22:00', closes: '23:00' },
     ],
     dishes: [
-      { key: 'margherita', name: { fr: 'Margherita', en: 'Margherita', it: 'Margherita' }, description: { fr: 'Tomate San Marzano, fior di latte, basilic.', en: 'San Marzano tomato, fior di latte, basil.', it: 'Pomodoro San Marzano, fior di latte, basilico.' }, prices: [{ amount: 11 }], extras: [{ amount: 3, label: { fr: 'Burrata', en: 'Burrata', it: 'Burrata' } }], allergens: ['gluten', 'milk'], diets: ['vegetarian'], photo: true },
-      { key: 'diavola', name: { fr: 'Diavola', en: 'Diavola', it: 'Diavola' }, description: { fr: 'Salami piquant, tomate, mozzarella.', en: 'Spicy salami, tomato, mozzarella.', it: 'Salame piccante, pomodoro, mozzarella.' }, prices: [{ amount: 13 }], allergens: ['gluten', 'milk'], diets: ['spicy'], photo: true },
-      { key: 'marinara', name: { fr: 'Marinara', en: 'Marinara', it: 'Marinara' }, description: { fr: 'Tomate, ail, origan, huile d’olive.', en: 'Tomato, garlic, oregano, olive oil.', it: 'Pomodoro, aglio, origano, olio d’oliva.' }, prices: [{ amount: 9 }], allergens: ['gluten'], diets: ['vegan'] },
-      { key: 'tiramisu', name: { fr: 'Tiramisù', en: 'Tiramisu', it: 'Tiramisù' }, description: { fr: 'La recette de Nonna.', en: 'Nonna’s recipe.', it: 'La ricetta della Nonna.' }, prices: [{ amount: 7 }], allergens: ['gluten', 'eggs', 'milk'], diets: ['vegetarian'], photo: true },
-      { key: 'chianti', name: { fr: 'Chianti Classico', en: 'Chianti Classico', it: 'Chianti Classico' }, description: { fr: 'Rouge, Toscane.', en: 'Red, Tuscany.', it: 'Rosso, Toscana.' }, prices: [{ amount: 6, label: { fr: 'Verre', en: 'Glass', it: 'Calice' } }, { amount: 29, label: { fr: 'Bouteille', en: 'Bottle', it: 'Bottiglia' } }], allergens: ['sulphites'], diets: ['vegan'] },
+      { key: 'margherita', name: { fr: 'Margherita', en: 'Margherita', it: 'Margherita' }, description: { fr: 'Tomate San Marzano, fior di latte, basilic.', en: 'San Marzano tomato, fior di latte, basil.', it: 'Pomodoro San Marzano, fior di latte, basilico.' }, prices: [{ amount: 11 }], extras: [{ amount: 3, label: { fr: 'Burrata', en: 'Burrata', it: 'Burrata' } }], allergens: ['gluten', 'milk'], diets: ['vegetarian'] , photo: 'pizzeria-margherita' },
+      { key: 'diavola', name: { fr: 'Diavola', en: 'Diavola', it: 'Diavola' }, description: { fr: 'Salami piquant, tomate, mozzarella.', en: 'Spicy salami, tomato, mozzarella.', it: 'Salame piccante, pomodoro, mozzarella.' }, prices: [{ amount: 13 }], allergens: ['gluten', 'milk'], diets: ['spicy'] , photo: 'pizzeria-diavola' },
+      { key: 'marinara', name: { fr: 'Marinara', en: 'Marinara', it: 'Marinara' }, description: { fr: 'Tomate, ail, origan, huile d’olive.', en: 'Tomato, garlic, oregano, olive oil.', it: 'Pomodoro, aglio, origano, olio d’oliva.' }, prices: [{ amount: 9 }], allergens: ['gluten'], diets: ['vegan'] , photo: 'pizzeria-marinara' },
+      { key: 'tiramisu', name: { fr: 'Tiramisù', en: 'Tiramisu', it: 'Tiramisù' }, description: { fr: 'La recette de Nonna.', en: 'Nonna’s recipe.', it: 'La ricetta della Nonna.' }, prices: [{ amount: 7 }], allergens: ['gluten', 'eggs', 'milk'], diets: ['vegetarian'] , photo: 'pizzeria-tiramisu' },
+      { key: 'chianti', name: { fr: 'Chianti Classico', en: 'Chianti Classico', it: 'Chianti Classico' }, description: { fr: 'Rouge, Toscane.', en: 'Red, Tuscany.', it: 'Rosso, Toscana.' }, prices: [{ amount: 6, label: { fr: 'Verre', en: 'Glass', it: 'Calice' } }, { amount: 29, label: { fr: 'Bouteille', en: 'Bottle', it: 'Bottiglia' } }], allergens: ['sulphites'], diets: ['vegan'] , photo: 'pizzeria-chianti' },
     ],
     menus: [
       {
@@ -157,8 +171,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
       ],
     },
     posts: [
-      { slug: 'nouveau-four', kind: 'news', title: { fr: 'Notre nouveau four est arrivé', en: 'Our new oven has arrived', it: 'È arrivato il nostro nuovo forno' }, excerpt: { fr: 'Construit à la main à Naples.', en: 'Hand-built in Naples.', it: 'Costruito a mano a Napoli.' }, body: { fr: ['Construit à la main à Naples, il cuit une pizza en 90 secondes.'], en: ['Hand-built in Naples, it bakes a pizza in 90 seconds.'], it: ['Costruito a mano a Napoli, cuoce una pizza in 90 secondi.'] } },
-      { slug: 'atelier-pizza-enfants', kind: 'event', title: { fr: 'Atelier pizza pour les enfants', en: 'Pizza workshop for kids', it: 'Laboratorio di pizza per bambini' }, excerpt: { fr: 'Les petits chefs mettent la main à la pâte.', en: 'Little chefs get their hands in the dough.', it: 'I piccoli chef mettono le mani in pasta.' }, body: { fr: ['Un samedi par mois, nos pizzaïolos accueillent les enfants de 6 à 12 ans.'], en: ['One Saturday a month, our pizzaioli welcome children aged 6 to 12.'], it: ['Un sabato al mese, i nostri pizzaioli accolgono i bambini dai 6 ai 12 anni.'] } },
+      { slug: 'nouveau-four', kind: 'news', title: { fr: 'Notre nouveau four est arrivé', en: 'Our new oven has arrived', it: 'È arrivato il nostro nuovo forno' }, excerpt: { fr: 'Construit à la main à Naples.', en: 'Hand-built in Naples.', it: 'Costruito a mano a Napoli.' }, body: { fr: ['Construit à la main à Naples, il cuit une pizza en 90 secondes.'], en: ['Hand-built in Naples, it bakes a pizza in 90 seconds.'], it: ['Costruito a mano a Napoli, cuoce una pizza in 90 secondi.'] } , photo: 'pizzeria-four-neuf' },
+      { slug: 'atelier-pizza-enfants', kind: 'event', title: { fr: 'Atelier pizza pour les enfants', en: 'Pizza workshop for kids', it: 'Laboratorio di pizza per bambini' }, excerpt: { fr: 'Les petits chefs mettent la main à la pâte.', en: 'Little chefs get their hands in the dough.', it: 'I piccoli chef mettono le mani in pasta.' }, body: { fr: ['Un samedi par mois, nos pizzaïolos accueillent les enfants de 6 à 12 ans.'], en: ['One Saturday a month, our pizzaioli welcome children aged 6 to 12.'], it: ['Un sabato al mese, i nostri pizzaioli accolgono i bambini dai 6 ai 12 anni.'] } , photo: 'pizzeria-pelle' },
     ],
   },
   {
@@ -177,7 +191,12 @@ export const RESTAURANTS: SeedRestaurant[] = [
       fr: 'Un comptoir de 24 places où l’on prépare les nouilles chaque matin.',
       en: 'A 24-seat counter where noodles are made fresh every morning.',
     },
-    coverAlt: { fr: 'Comptoir du restaurant de ramen', en: 'The ramen restaurant counter' },
+    cover: { file: 'ramen-comptoir', alt: { fr: 'Les cuisiniers au comptoir', en: 'The cooks at the counter' } },
+    gallery: [
+      { file: 'ramen-salle', alt: { fr: 'La salle en bois', en: 'The wooden dining room' } },
+      { file: 'ramen-bol', alt: { fr: 'Un bol de ramen garni', en: 'A loaded bowl of ramen' } },
+      { file: 'ramen-facade', alt: { fr: 'La façade du restaurant', en: 'The restaurant front' } },
+    ],
     address: '45 rue Sainte-Anne\n75002 Paris',
     phone: '01 00 00 00 03',
     coords: [48.8667, 2.3364],
@@ -186,11 +205,11 @@ export const RESTAURANTS: SeedRestaurant[] = [
       { label: dinner, days: MON_SAT, opens: '18:30', lastSeating: '21:45', closes: '22:30' },
     ],
     dishes: [
-      { key: 'tonkotsu', name: { fr: 'Tonkotsu ramen', en: 'Tonkotsu ramen' }, description: { fr: 'Bouillon de porc, chashu, œuf mariné.', en: 'Pork broth, chashu, marinated egg.' }, prices: [{ amount: 15 }], extras: [{ amount: 2, label: { fr: 'Œuf mariné', en: 'Marinated egg' } }, { amount: 3, label: { fr: 'Nouilles en plus', en: 'Extra noodles' } }], allergens: ['gluten', 'eggs', 'soy', 'sesame'], photo: true },
-      { key: 'miso-vegan', name: { fr: 'Miso ramen vegan', en: 'Vegan miso ramen' }, description: { fr: 'Bouillon de légumes et miso, tofu grillé.', en: 'Vegetable and miso broth, grilled tofu.' }, prices: [{ amount: 14 }], allergens: ['gluten', 'soy', 'sesame'], diets: ['vegan'], photo: true },
-      { key: 'tantan', name: { fr: 'Tantanmen', en: 'Tantanmen' }, description: { fr: 'Bouillon épicé au sésame, porc haché.', en: 'Spicy sesame broth, minced pork.' }, prices: [{ amount: 15.5 }], allergens: ['gluten', 'soy', 'sesame', 'peanuts'], diets: ['spicy'] },
-      { key: 'gyoza', name: { fr: 'Gyoza (5 pièces)', en: 'Gyoza (5 pieces)' }, description: { fr: 'Porc et chou, sauce ponzu.', en: 'Pork and cabbage, ponzu sauce.' }, prices: [{ amount: 6.5 }], allergens: ['gluten', 'soy'] },
-      { key: 'mochi', name: { fr: 'Mochi glacé', en: 'Mochi ice cream' }, description: { fr: 'Matcha ou sésame noir.', en: 'Matcha or black sesame.' }, prices: [{ amount: 5 }], allergens: ['milk', 'sesame'], diets: ['vegetarian', 'gluten-free'] },
+      { key: 'tonkotsu', name: { fr: 'Tonkotsu ramen', en: 'Tonkotsu ramen' }, description: { fr: 'Bouillon de porc, chashu, œuf mariné.', en: 'Pork broth, chashu, marinated egg.' }, prices: [{ amount: 15 }], extras: [{ amount: 2, label: { fr: 'Œuf mariné', en: 'Marinated egg' } }, { amount: 3, label: { fr: 'Nouilles en plus', en: 'Extra noodles' } }], allergens: ['gluten', 'eggs', 'soy', 'sesame'] , photo: 'ramen-tonkotsu' },
+      { key: 'miso-vegan', name: { fr: 'Miso ramen vegan', en: 'Vegan miso ramen' }, description: { fr: 'Bouillon de légumes et miso, tofu grillé.', en: 'Vegetable and miso broth, grilled tofu.' }, prices: [{ amount: 14 }], allergens: ['gluten', 'soy', 'sesame'], diets: ['vegan'] , photo: 'ramen-miso' },
+      { key: 'tantan', name: { fr: 'Tantanmen', en: 'Tantanmen' }, description: { fr: 'Bouillon épicé au sésame, porc haché.', en: 'Spicy sesame broth, minced pork.' }, prices: [{ amount: 15.5 }], allergens: ['gluten', 'soy', 'sesame', 'peanuts'], diets: ['spicy'] , photo: 'ramen-tantan' },
+      { key: 'gyoza', name: { fr: 'Gyoza (5 pièces)', en: 'Gyoza (5 pieces)' }, description: { fr: 'Porc et chou, sauce ponzu.', en: 'Pork and cabbage, ponzu sauce.' }, prices: [{ amount: 6.5 }], allergens: ['gluten', 'soy'] , photo: 'ramen-gyoza' },
+      { key: 'mochi', name: { fr: 'Mochi glacé', en: 'Mochi ice cream' }, description: { fr: 'Matcha ou sésame noir.', en: 'Matcha or black sesame.' }, prices: [{ amount: 5 }], allergens: ['milk', 'sesame'], diets: ['vegetarian', 'gluten-free'] , photo: 'ramen-mochi' },
     ],
     menus: [
       {
@@ -212,8 +231,8 @@ export const RESTAURANTS: SeedRestaurant[] = [
       ],
     },
     posts: [
-      { slug: 'ramen-vegan', kind: 'news', title: { fr: 'Un ramen 100 % végétal', en: 'A 100% plant-based ramen' }, excerpt: { fr: 'Notre nouveau miso vegan est à la carte.', en: 'Our new vegan miso is on the menu.' }, body: { fr: ['Après des mois d’essais, notre bouillon miso végétal est enfin prêt.'], en: ['After months of testing, our plant-based miso broth is finally ready.'] } },
-      { slug: 'soiree-sake', kind: 'event', title: { fr: 'Dégustation de sakés', en: 'Sake tasting' }, excerpt: { fr: 'Cinq sakés accompagnés de bouchées.', en: 'Five sakes paired with small bites.' }, body: { fr: ['Cinq sakés d’artisans japonais, accompagnés de bouchées du chef.'], en: ['Five craft sakes from Japan, paired with small bites from the chef.'] } },
+      { slug: 'ramen-vegan', kind: 'news', title: { fr: 'Un ramen 100 % végétal', en: 'A 100% plant-based ramen' }, excerpt: { fr: 'Notre nouveau miso vegan est à la carte.', en: 'Our new vegan miso is on the menu.' }, body: { fr: ['Après des mois d’essais, notre bouillon miso végétal est enfin prêt.'], en: ['After months of testing, our plant-based miso broth is finally ready.'] } , photo: 'ramen-miso' },
+      { slug: 'soiree-sake', kind: 'event', title: { fr: 'Dégustation de sakés', en: 'Sake tasting' }, excerpt: { fr: 'Cinq sakés accompagnés de bouchées.', en: 'Five sakes paired with small bites.' }, body: { fr: ['Cinq sakés d’artisans japonais, accompagnés de bouchées du chef.'], en: ['Five craft sakes from Japan, paired with small bites from the chef.'] } , photo: 'ramen-sake' },
     ],
   },
 ]

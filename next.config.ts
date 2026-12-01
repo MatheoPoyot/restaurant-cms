@@ -27,6 +27,8 @@ const csp = [
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (no node_modules install on the VPS).
   output: 'standalone',
+  // The demo seed reads its photos from disk at runtime: copy them into the standalone bundle.
+  outputFileTracingIncludes: { '/**': ['./src/seed/photos/*.jpg'] },
   poweredByHeader: false,
   async headers() {
     return [
