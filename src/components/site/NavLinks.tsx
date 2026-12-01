@@ -37,7 +37,7 @@ export function NavLinks({ links, home, sheet = false, onNavigate }: { links: Na
           <Link
             href={link.href}
             aria-current={isCurrent(link.href) ? 'page' : undefined}
-            className="relative inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium text-ink-soft transition hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-3 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+            className="relative inline-flex min-h-11 items-center px-2.5 text-[0.9375rem] whitespace-nowrap font-medium text-ink-soft transition hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-2.5 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
           >
             {link.label}
           </Link>

@@ -16,24 +16,24 @@ export function SiteHeader({ site }: { site: Site }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper">
-      <div className="container-site flex h-16 items-center justify-between gap-4">
+      <div className="container-site flex h-16 items-center justify-between gap-4 xl:max-w-7xl">
         <Link href={base} className="flex min-h-11 min-w-0 items-center gap-3">
           {logo ? (
             <MediaImage media={logo} size="thumbnail" sizes="40px" className="size-10 shrink-0 rounded-full object-cover" />
           ) : null}
-          <span className="font-display text-xl leading-tight sm:text-2xl">{tenant.name}</span>
+          <span className="truncate font-display text-xl leading-tight whitespace-nowrap sm:text-2xl">{tenant.name}</span>
         </Link>
-        <nav aria-label={t.mainNav} className="hidden lg:block">
+        <nav aria-label={t.mainNav} className="hidden xl:block">
           <NavLinks links={links} home={base} />
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden lg:block">{languages}</div>
+          <div className="hidden xl:block">{languages}</div>
           {cta ? (
             <Link href={cta.href} className="btn hidden min-h-11 px-5 lg:inline-flex">
               {cta.label}
             </Link>
           ) : null}
-          <div className="lg:hidden">
+          <div className="xl:hidden">
             <MobileMenu
               name={tenant.name}
               links={links}

@@ -454,6 +454,51 @@
   }
 }
 
+/* Home layouts with their own structure (src/components/site/home). */
+@layer components {
+  /* Brasserie "Gazette": framed photos, double rules, a cut-out coupon, polaroids. */
+  .journal-frame {
+    @apply border-[3px] border-double border-ink bg-surface p-2;
+  }
+  .journal-rule {
+    border-block: 3px double var(--color-ink);
+  }
+  .journal-columns {
+    @media (width >= 48rem) {
+      columns: 2;
+      column-gap: 3rem;
+      column-rule: 1px solid var(--color-line);
+    }
+  }
+  .journal-coupon {
+    @apply border-2 border-dashed border-ink bg-surface;
+    outline: 3px double var(--color-ink);
+    outline-offset: 6px;
+  }
+  .polaroid {
+    @apply bg-surface p-2.5 pb-4 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.45)] sm:p-3 sm:pb-5;
+  }
+  /* Street: chunky bordered cards with a hard shadow, a tape band, price stickers. */
+  .street-card {
+    @apply rounded-2xl border-[3px] border-ink shadow-[6px_6px_0_var(--color-ink)];
+  }
+  .street-tile {
+    @apply flex min-h-24 items-center gap-4 rounded-2xl border-[3px] border-ink p-5 shadow-[6px_6px_0_var(--color-ink)] transition duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_var(--color-ink)];
+  }
+  .street-tape {
+    @apply border-y-[3px] border-ink bg-ink text-paper;
+  }
+  .street-sticker {
+    @apply grid size-16 rotate-[-8deg] place-items-center rounded-full border-[3px] border-ink bg-brand font-display text-base leading-none text-brand-contrast shadow-[3px_3px_0_var(--color-ink)] sm:size-20 sm:text-lg;
+  }
+}
+
+/* Dish names inside the custom layouts keep their own case (the brasserie capitalizes titles). */
+[data-site-theme] .dish-name {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 /* Poiret One is a hairline display face: fine for big titles, unreadable for dish names at 20 px. */
 [data-heading-font='poiret'] .dish-name {
   font-family: var(--font-sans);

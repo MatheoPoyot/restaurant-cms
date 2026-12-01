@@ -179,7 +179,7 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Sakura Ramen',
     slug: 'sakura-ramen',
     color: '#be185d',
-    font: 'bricolage',
+    font: 'cormorant',
     theme: 'minimal',
     cuisine: { fr: 'Comptoir à ramen', en: 'Ramen counter' },
     locales: ['fr', 'en'],
