@@ -55,7 +55,7 @@ export const RESTAURANTS: SeedRestaurant[] = [
     name: 'Le Petit Bistrot',
     slug: 'le-petit-bistrot',
     color: '#7c2d12',
-    font: 'poiret',
+    font: 'playfair',
     theme: 'brasserie',
     cuisine: { fr: 'Bistrot lyonnais', en: 'Lyon bistro' },
     locales: ['fr', 'en'],

@@ -10,9 +10,7 @@ import { asMedia, cityOf, statusText, telHref } from '@/lib/site'
 import { priceLine, smCols } from './shared'
 import type { HomeData } from './types'
 
-const TILT = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2'] as const
-
-/** Brasserie theme, "La Gazette": newspaper masthead, framed photo, chalkboard of the day, polaroids. */
+/** Brasserie theme, "La Gazette": newspaper masthead, framed photo, chalkboard of the day, framed gallery. */
 export function JournalHome({ site, now, events, news, signature, gallery, mosaic, cover, booking, today, directions }: HomeData) {
   const { settings: s, t, base } = site
   const status = statusText(site, now)
@@ -28,7 +26,7 @@ export function JournalHome({ site, now, events, news, signature, gallery, mosai
           <OpenStatus status={status} />
         </div>
         {s.cuisine ? <p className="kicker mt-8 text-brand-ink sm:mt-12">{s.cuisine}</p> : null}
-        <h1 id="masthead" className="mt-3 text-[clamp(2.75rem,12vw,8rem)] leading-[0.92]">
+        <h1 id="masthead" className="mt-3 text-[clamp(2.75rem,10vw,6.5rem)] leading-[0.95]">
           {site.tenant.name}
         </h1>
         {s.tagline ? <p className="journal-rule mx-auto mt-6 max-w-2xl py-3 text-lg italic sm:text-xl">{s.tagline}</p> : null}
@@ -39,7 +37,7 @@ export function JournalHome({ site, now, events, news, signature, gallery, mosai
           <div className="journal-frame">
             <MediaImage media={cover} size="hero" sizes="(min-width: 1152px) 1100px, 100vw" priority className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]" />
           </div>
-          <figcaption className="mt-2 text-center text-sm text-ink-soft italic">{cover.alt}</figcaption>
+          <figcaption className="mt-3 text-sm text-ink-soft">{cover.alt}</figcaption>
         </figure>
       ) : null}
 
@@ -111,10 +109,10 @@ export function JournalHome({ site, now, events, news, signature, gallery, mosai
             </div>
             {featuredPhoto && featured ? (
               <figure className="lg:col-span-5">
-                <div className="border-[3px] border-double border-cream/60 p-2">
+                <div className="border border-cream/30 p-2">
                   <MediaImage media={featuredPhoto} size="card" sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/3] w-full object-cover lg:aspect-[4/5]" />
                 </div>
-                <figcaption className="mt-2 text-center text-sm text-cream/80 italic">{featured.name}</figcaption>
+                <figcaption className="mt-3 text-sm text-cream/80">{featured.name}</figcaption>
               </figure>
             ) : null}
           </div>
@@ -125,13 +123,13 @@ export function JournalHome({ site, now, events, news, signature, gallery, mosai
         <section aria-labelledby="about" className="container-site mt-16 sm:mt-24">
           <SectionHeading id="about" title={t.home.about} />
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
-            <p className="journal-columns dropcap text-lg leading-relaxed whitespace-pre-line lg:col-span-8">{s.about}</p>
+            <p className="dropcap max-w-[62ch] text-lg leading-relaxed whitespace-pre-line sm:text-xl lg:col-span-8">{s.about}</p>
             {gallery[0] ? (
               <figure className="lg:col-span-4">
                 <div className="journal-frame">
                   <MediaImage media={gallery[0]} size="card" sizes="(min-width: 1024px) 33vw, 100vw" className="aspect-[4/5] w-full object-cover" />
                 </div>
-                <figcaption className="mt-2 text-center text-sm text-ink-soft italic">{gallery[0].alt}</figcaption>
+                <figcaption className="mt-3 text-sm text-ink-soft">{gallery[0].alt}</figcaption>
               </figure>
             ) : null}
           </div>
@@ -167,10 +165,14 @@ export function JournalHome({ site, now, events, news, signature, gallery, mosai
         <section aria-labelledby="gallery" className="container-site mt-16 sm:mt-24">
           <SectionHeading id="gallery" title={t.home.gallery} more={{ href: `${base}/info`, label: t.seeAll }} />
           <ul className={`mt-10 grid grid-cols-2 gap-5 sm:gap-8 ${smCols(mosaic.length)}`}>
-            {mosaic.slice(0, 4).map((m, i) => (
-              <li key={m.id} className={`polaroid ${TILT[i % TILT.length]}`}>
-                <MediaImage media={m} size="card" sizes="(min-width: 640px) 33vw, 50vw" className="aspect-square w-full object-cover" />
-                <p className="mt-3 text-center text-sm italic">{m.alt}</p>
+            {mosaic.slice(0, 4).map((m) => (
+              <li key={m.id}>
+                <figure>
+                  <div className="journal-frame">
+                    <MediaImage media={m} size="card" sizes="(min-width: 640px) 33vw, 50vw" className="aspect-[4/5] w-full object-cover" />
+                  </div>
+                  <figcaption className="mt-3 text-sm text-ink-soft">{m.alt}</figcaption>
+                </figure>
               </li>
             ))}
           </ul>
@@ -179,7 +181,7 @@ export function JournalHome({ site, now, events, news, signature, gallery, mosai
 
       {booking ? (
         <section aria-labelledby="book-cta" className="container-site mt-20 sm:mt-28">
-          <div className="journal-coupon px-6 py-12 text-center sm:py-16">
+          <div className="journal-rule bg-surface px-6 py-14 text-center sm:py-20">
             <h2 id="book-cta" className="text-[clamp(2.25rem,8vw,4rem)]">
               {t.book.title}
             </h2>

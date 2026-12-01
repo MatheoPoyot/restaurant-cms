@@ -11,8 +11,6 @@ import { asMedia, cityOf, statusText, telHref } from '@/lib/site'
 import { smCols } from './shared'
 import type { HomeData } from './types'
 
-const TILT = ['-rotate-1', 'rotate-2', 'rotate-1', '-rotate-2'] as const
-
 /** Street theme, neo-brutalist: color-block hero, tape band, chunky photo cards with price stickers. */
 export function StreetHome({ site, now, events, news, signature, gallery, mosaic, cover, booking, today, directions, kicker }: HomeData) {
   const { settings: s, t, base } = site
@@ -48,7 +46,7 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
           </div>
           {cover ? (
             <div className="lg:col-span-5">
-              <div className="street-card rotate-2 overflow-hidden">
+              <div className="street-card overflow-hidden">
                 <MediaImage media={cover} size="hero" sizes="(min-width: 1024px) 40vw, 100vw" priority className="aspect-[4/3] w-full object-cover lg:aspect-[4/5]" />
               </div>
             </div>
@@ -58,33 +56,34 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
 
       {tape.length ? (
         // Static on purpose: an endless marquee would need a pause control (WCAG 2.2.2).
-        <div aria-hidden className="overflow-hidden py-6">
-          <p className="street-tape -mx-4 -rotate-2 py-3 font-display text-2xl whitespace-nowrap uppercase sm:text-3xl">
+        <div aria-hidden className="street-tape overflow-hidden py-3">
+          <p className="flex items-center gap-6 font-display text-xl whitespace-nowrap uppercase sm:text-2xl">
             {[...tape, ...tape, ...tape].map((item, i) => (
-              <span key={i} className="mx-5">
-                {item} <span className="ml-5">✕</span>
+              <span key={i} className="flex items-center gap-6">
+                {item}
+                <span className="size-2 bg-brand" />
               </span>
             ))}
           </p>
         </div>
       ) : null}
 
-      <ul aria-label={t.info.title} className="container-site mt-6 grid gap-5 sm:grid-cols-3">
+      <ul aria-label={t.info.title} className="container-site mt-12 grid gap-4 sm:grid-cols-3 sm:gap-6">
         <li>
           <Link href={`${base}/info`} className="street-tile bg-surface">
-            <Clock aria-hidden className="size-6 shrink-0" />
+            <span className="street-icon"><Clock aria-hidden className="size-5" /></span>
             <span>
-              <span className="kicker block">{t.info.today}</span>
+              <span className="kicker block text-ink-soft">{t.info.today}</span>
               <span className="font-semibold tabular-nums">{today.length ? today.map((sv) => `${sv.opens}–${sv.closes}`).join(' · ') : t.info.closedDay}</span>
             </span>
           </Link>
         </li>
         {directions ? (
           <li>
-            <a href={directions} rel="noopener" className="street-tile bg-brand text-brand-contrast focus-visible:outline-ink">
-              <MapPin aria-hidden className="size-6 shrink-0" />
+            <a href={directions} rel="noopener" className="street-tile bg-surface">
+              <span className="street-icon"><MapPin aria-hidden className="size-5" /></span>
               <span className="min-w-0">
-                <span className="kicker block">{t.actions.directions}</span>
+                <span className="kicker block text-ink-soft">{t.actions.directions}</span>
                 <span className="block truncate font-semibold">{s.address?.split('\n')[0]}</span>
               </span>
             </a>
@@ -92,10 +91,10 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
         ) : null}
         {s.phone ? (
           <li>
-            <a href={telHref(s.phone)} className="street-tile bg-ink text-paper">
-              <Phone aria-hidden className="size-6 shrink-0" />
+            <a href={telHref(s.phone)} className="street-tile bg-surface">
+              <span className="street-icon"><Phone aria-hidden className="size-5" /></span>
               <span>
-                <span className="kicker block">{t.actions.call}</span>
+                <span className="kicker block text-ink-soft">{t.actions.call}</span>
                 <span className="font-semibold tabular-nums">{s.phone}</span>
               </span>
             </a>
@@ -112,7 +111,7 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
               return (
                 <li key={d.id} className="street-card group relative flex flex-col overflow-hidden bg-surface">
                   {photo ? (
-                    <MediaImage media={photo} size="card" sizes="(min-width: 1024px) 25vw, 50vw" className="img-zoom aspect-square w-full border-b-[3px] border-ink object-cover" />
+                    <MediaImage media={photo} size="card" sizes="(min-width: 1024px) 25vw, 50vw" className="img-zoom aspect-[4/3] w-full border-b-2 border-ink object-cover" />
                   ) : null}
                   <div className="p-3 sm:p-5">
                     <h3 className="dish-name text-2xl sm:text-3xl">
@@ -122,7 +121,7 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
                     </h3>
                     {d.description ? <p className="mt-1 line-clamp-2 text-sm text-ink-soft sm:text-base">{d.description}</p> : null}
                   </div>
-                  <p className="street-sticker absolute top-2 right-2 sm:top-3 sm:right-3">{formatPrice(d.prices[0]?.amount ?? 0, site.locale)}</p>
+                  <p className="street-price absolute top-3 left-3">{formatPrice(d.prices[0]?.amount ?? 0, site.locale)}</p>
                 </li>
               )
             })}
@@ -134,7 +133,7 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
         <section aria-labelledby="about" className="container-site mt-16 sm:mt-24">
           <div className="street-card grid overflow-hidden bg-surface lg:grid-cols-2">
             {gallery[0] ? (
-              <MediaImage media={gallery[0]} size="card" sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] size-full border-b-[3px] border-ink object-cover lg:border-r-[3px] lg:border-b-0" />
+              <MediaImage media={gallery[0]} size="card" sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] size-full border-b-2 border-ink object-cover lg:border-r-2 lg:border-b-0" />
             ) : null}
             <div className="p-6 sm:p-10">
               <h2 id="about" className="text-[clamp(2.25rem,8vw,3.5rem)]">
@@ -149,7 +148,7 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
       {events.length ? (
         <section aria-labelledby="events" className="container-site mt-16 sm:mt-24">
           <SectionHeading id="events" title={t.upcomingEvents} more={{ href: `${base}/news`, label: t.seeAll }} />
-          <ul className="street-card mt-8 divide-y-[3px] divide-ink bg-surface px-5 sm:px-8">
+          <ul className="street-card mt-8 divide-y-2 divide-ink bg-surface px-5 sm:px-8">
             {events.map((post) => (
               <EventRow key={post.id} post={post} site={site} />
             ))}
@@ -172,8 +171,8 @@ export function StreetHome({ site, now, events, news, signature, gallery, mosaic
         <section aria-labelledby="gallery" className="container-site mt-16 sm:mt-24">
           <SectionHeading id="gallery" title={t.home.gallery} more={{ href: `${base}/info`, label: t.seeAll }} />
           <ul className={`mt-10 grid grid-cols-2 gap-5 sm:gap-8 ${smCols(mosaic.length)}`}>
-            {mosaic.slice(0, 4).map((m, i) => (
-              <li key={m.id} className={`street-card overflow-hidden ${TILT[i % TILT.length]}`}>
+            {mosaic.slice(0, 4).map((m) => (
+              <li key={m.id} className="street-card overflow-hidden">
                 <MediaImage media={m} size="card" sizes="(min-width: 640px) 33vw, 50vw" className="aspect-square w-full object-cover" />
               </li>
             ))}
