@@ -70,7 +70,7 @@ export function SiteFooter({ site }: { site: Site }) {
               {t.mainNav}
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6">
-              {navLinks(site).map((link) => (
+              {[...navLinks(site), ...(site.settings.reservations?.enabled ? [{ href: `${site.base}/book`, label: site.t.nav.book }] : [])].map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={linkClass}>
                     {link.label}

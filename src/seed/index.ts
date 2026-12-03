@@ -245,7 +245,9 @@ async function seedRestaurant(payload: Payload, r: SeedRestaurant, index: number
       title: 'Privatisation',
       slug: 'privatisation',
       content: paragraphs([`${r.name} peut être privatisé pour vos événements, de 15 à 60 personnes.`, 'Contactez-nous pour un devis.']),
-      showInNav: true,
+      // Private hire belongs next to the booking form, not in the main menu.
+      showInNav: false,
+      showOnBooking: true,
       _status: 'published',
     },
   })

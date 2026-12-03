@@ -485,6 +485,10 @@ export interface Page {
     [k: string]: unknown;
   } | null;
   showInNav?: boolean | null;
+  /**
+   * En encart sous le formulaire (ex. privatisation, groupes).
+   */
+  showOnBooking?: boolean | null;
   order?: number | null;
   meta?: {
     title?: string | null;
@@ -1016,6 +1020,7 @@ export interface PagesSelect<T extends boolean = true> {
   slug?: T;
   content?: T;
   showInNav?: T;
+  showOnBooking?: T;
   order?: T;
   meta?:
     | T

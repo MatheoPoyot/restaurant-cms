@@ -6,6 +6,7 @@ import { BookingForm } from '@/components/BookingForm'
 import { ChosenSummary } from '@/components/booking/ChosenSummary'
 import { DatePartyPicker } from '@/components/booking/DatePartyPicker'
 import { WaitlistForm } from '@/components/booking/WaitlistForm'
+import { RichText } from '@/components/RichText'
 import { OpenStatus } from '@/components/site/OpenStatus'
 import { getSite, statusText, telHref } from '@/lib/site'
 import { bookingOptions } from '@/reservations/options'
@@ -46,14 +47,26 @@ export default async function BookPage({ params, searchParams }: Props) {
   }
 
   const query = await searchParams
-  const options = await bookingOptions(site, query)
+  const [options, { docs: extras }] = await Promise.all([
+    bookingOptions(site, query),
+    // Pages the restaurant chose to show here, e.g. private hire.
+    site.payload.find({
+      collection: 'pages',
+      where: { tenant: { equals: site.tenant.id }, showOnBooking: { equals: true } },
+      select: { title: true, content: true },
+      sort: 'order',
+      limit: 3,
+      locale: site.locale,
+      overrideAccess: false,
+    }),
+  ])
   const { date, guests, groups, hasFreeSlot } = options
   const fullTimes = groups.flatMap((g) => g.slots.filter((s) => s.full).map((s) => s.time))
   const step = date ? 2 : 1
 
   return (
     <div className="container-site max-w-3xl py-12 sm:py-20">
-      <h1 className="text-[clamp(2.75rem,11vw,5rem)] leading-[0.95]">{t.book.title}</h1>
+      <h1 className="page-title text-[clamp(2.75rem,11vw,5rem)] leading-[0.95]">{t.book.title}</h1>
       <OpenStatus status={statusText(site)} className="mt-4 text-ink-soft" />
 
       <ol className="mt-8 grid grid-cols-2 gap-2" aria-label={t.book.title}>
@@ -117,6 +130,33 @@ export default async function BookPage({ params, searchParams }: Props) {
           </>
         ) : null}
       </p>
+
+      {extras.map((page) => (
+        <section key={page.id} aria-labelledby={`extra-${page.id}`} className="mt-12 rounded-3xl border border-line bg-surface p-6 sm:p-10">
+          <h2 id={`extra-${page.id}`} className="page-title text-[clamp(1.875rem,6vw,2.75rem)]">
+            {page.title}
+          </h2>
+          <div className="mt-4">
+            <RichText data={page.content} />
+          </div>
+          {settings.phone || settings.email ? (
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              {settings.phone ? (
+                <a href={telHref(settings.phone)} className="btn-outline">
+                  {t.actions.call} · {settings.phone}
+                </a>
+              ) : null}
+              {settings.email ? (
+                <a href={`mailto:${settings.email}`} className="btn-outline min-w-0">
+                  <span className="truncate">
+                    {t.actions.email} · {settings.email}
+                  </span>
+                </a>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ))}
     </div>
   )
 }

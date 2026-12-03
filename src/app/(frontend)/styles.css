@@ -403,6 +403,38 @@
   .leader {
     border-color: color-mix(in oklab, var(--color-ink) 22%, transparent);
   }
+  /* Inner pages (menu, booking): italic titles, centered headings, round dish photos, red prices. */
+  .page-title,
+  .section-heading h2,
+  h2.section-heading {
+    font-style: italic;
+  }
+  .section-heading {
+    text-align: center;
+  }
+  .menu-category {
+    font-family: var(--font-heading-family), Georgia, serif;
+    font-size: 1.625rem;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .dish-photo {
+    border-radius: 9999px;
+  }
+  .dish-price {
+    color: var(--brand-ink);
+  }
+  .ticket {
+    border-color: var(--color-line-strong);
+    border-radius: var(--radius-3xl);
+  }
+  .ticket::before {
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--brand-ink) 25%, transparent);
+    border-radius: calc(var(--radius-3xl) - 0.5rem);
+  }
 }
 
 /* Fine dining: thin serif, gold hairlines and labels, sharp edges. */
@@ -493,6 +525,21 @@
   .ticket {
     break-inside: avoid;
   }
+}
+
+/* Rich text (pages, news) follows the theme tokens, so it stays readable in dark mode and in every theme. */
+.prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-ink-soft);
+  --tw-prose-links: var(--brand-ink, #7c2d12);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-ink-soft);
+  --tw-prose-bullets: var(--color-line-strong);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-line-strong);
+  --tw-prose-captions: var(--color-ink-soft);
 }
 
 /* Home layouts with their own structure (src/components/site/home). */

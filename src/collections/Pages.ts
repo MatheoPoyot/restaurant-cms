@@ -34,6 +34,13 @@ export const Pages: CollectionConfig = {
     }),
     { name: 'content', label: 'Contenu', type: 'richText', localized: true },
     { name: 'showInNav', label: 'Afficher dans le menu', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    {
+      name: 'showOnBooking',
+      label: 'Afficher sur la page réservation',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: 'En encart sous le formulaire (ex. privatisation, groupes).' },
+    },
     { name: 'order', label: 'Ordre', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
   ],
 }

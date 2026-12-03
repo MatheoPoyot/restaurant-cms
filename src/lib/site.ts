@@ -69,11 +69,10 @@ export const asMedia = (value: number | Media | null | undefined): Media | undef
 
 export type NavLink = { href: string; label: string }
 
-/** Main navigation of a restaurant site, in display order. */
-export const navLinks = ({ t, base, settings, navPages }: Site): NavLink[] => [
+/** Main navigation of a restaurant site, in display order. Booking is not a link here: it is the header button. */
+export const navLinks = ({ t, base, navPages }: Site): NavLink[] => [
   { href: base, label: t.nav.home },
   { href: `${base}/menu`, label: t.nav.menu },
-  ...(settings.reservations?.enabled ? [{ href: `${base}/book`, label: t.nav.book }] : []),
   { href: `${base}/news`, label: t.nav.news },
   { href: `${base}/info`, label: t.nav.info },
   ...navPages.map((p) => ({ href: `${base}/${p.slug}`, label: p.title })),

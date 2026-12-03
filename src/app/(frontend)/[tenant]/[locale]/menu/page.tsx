@@ -53,7 +53,7 @@ export default async function MenuPage({ params }: Props) {
 
       <header className="container-site pt-12 pb-8 sm:pt-20">
         {site.settings.cuisine ? <p className="kicker text-brand-ink">{site.settings.cuisine}</p> : null}
-        <h1 className="mt-3 text-[clamp(3rem,13vw,7rem)] leading-[0.9]">{t.menu.title}</h1>
+        <h1 className="page-title mt-3 text-[clamp(3rem,13vw,7rem)] leading-[0.9]">{t.menu.title}</h1>
         <p className="mt-6 flex max-w-xl gap-3 text-ink-soft">
           <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-ink" />
           {t.menu.allergenNotice}
@@ -130,7 +130,7 @@ export default async function MenuPage({ params }: Props) {
             </div>
             {(menu.sections ?? []).map((section) => (
               <div key={section.id} className="mt-10">
-                <h3 className="kicker flex items-center gap-4 font-sans text-brand-ink after:h-px after:flex-1 after:bg-line">
+                <h3 className="menu-category kicker flex items-center gap-4 font-sans text-brand-ink after:h-px after:flex-1 after:bg-line">
                   {section.title}
                 </h3>
                 <ul className="divide-y divide-line">

@@ -15,13 +15,13 @@ export function DishRow({ dish, site, compact = false }: { dish: Dish; site: Sit
     <li className="flex gap-4 py-5 sm:gap-5">
       {photo ? (
         // Fixed square: the photo never shifts the price line while it loads.
-        <MediaImage media={photo} size="thumbnail" sizes="96px" className="size-20 shrink-0 rounded-2xl object-cover sm:size-24 print:hidden" />
+        <MediaImage media={photo} size="thumbnail" sizes="96px" className="dish-photo size-20 shrink-0 rounded-2xl object-cover sm:size-24 print:hidden" />
       ) : null}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline">
           <h4 className="dish-name font-display text-xl leading-snug sm:text-[1.375rem]">{dish.name}</h4>
           <span aria-hidden className="leader" />
-          <p className="shrink-0 text-right font-semibold tabular-nums">
+          <p className="dish-price shrink-0 text-right font-semibold tabular-nums">
             {dish.prices.map((p, i) => (
               <span key={p.id ?? i} className="block sm:inline">
                 {i > 0 ? <span aria-hidden className="hidden px-1.5 text-ink-soft sm:inline">/</span> : null}
