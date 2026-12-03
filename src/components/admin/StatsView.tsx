@@ -1,14 +1,21 @@
+import { CalendarX, Globe, UserX, Users } from 'lucide-react'
 import Link from 'next/link'
 import type { AdminViewServerProps } from 'payload'
 
+import { CoversChart, type CoversRow } from '@/components/dashboard/CoversChart'
+import { Kpi } from '@/components/dashboard/parts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDay } from '@/lib/format'
 import { addDays, dayInZone } from '@/reservations/slots'
-import { aggregateStats, niceScale, percent } from '@/stats/aggregate'
+import { aggregateStats, percent } from '@/stats/aggregate'
 
 import { AdminPage, currentTenant, requireUser } from './shared'
 
+import '@/components/dashboard/dashboard.css'
+
 const PERIODS = [30, 90] as const
-const short = (day: string) => new Intl.DateTimeFormat('fr', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 
 /** /admin/stats: covers, service split and guest behaviour over the last 30 or 90 days (owners). */
 export async function StatsView(props: AdminViewServerProps) {
@@ -16,13 +23,22 @@ export async function StatsView(props: AdminViewServerProps) {
   const { payload } = props.initPageResult.req
   const asUser = { user, overrideAccess: false } as const
   const page = (children: React.ReactNode) => (
-    <AdminPage props={props} user={user} className="stats">
+    <AdminPage props={props} user={user} className="dash tw:flex tw:flex-col tw:gap-6 tw:pt-6 tw:pb-16">
       {children}
     </AdminPage>
   )
 
   const tenantId = await currentTenant(props, user, 'owner')
-  if (tenantId === undefined) return page(<p>Les statistiques sont réservées aux propriétaires d’un restaurant.</p>)
+  if (tenantId === undefined) {
+    return page(
+      <Card>
+        <CardHeader>
+          <CardTitle>Statistiques</CardTitle>
+          <CardDescription>Les statistiques sont réservées aux propriétaires d’un restaurant.</CardDescription>
+        </CardHeader>
+      </Card>,
+    )
+  }
 
   const period = Number(props.searchParams?.days) === 90 ? 90 : 30
   const [tenant, { docs: settingsDocs }] = await Promise.all([
@@ -31,129 +47,124 @@ export async function StatsView(props: AdminViewServerProps) {
   ])
   const settings = settingsDocs[0]
   const today = dayInZone(new Date(), settings?.timezone ?? 'Europe/Paris')
-  const days = Array.from({ length: period }, (_, i) => addDays(today, i - period + 1))
+  const days90 = Array.from({ length: 90 }, (_, i) => addDays(today, i - 89))
+  const days = days90.slice(-period)
   const { docs: bookings } = await payload.find({
     collection: 'reservations',
-    where: { tenant: { equals: tenantId }, day: { greater_than_equal: days[0], less_than_equal: today } },
+    where: { tenant: { equals: tenantId }, day: { greater_than_equal: days90[0], less_than_equal: today } },
     select: { day: true, time: true, partySize: true, status: true, source: true },
     pagination: false,
     depth: 0,
     ...asUser,
   })
-  const stats = aggregateStats(bookings, settings?.services ?? [], days, 'Hors service')
+  const services = settings?.services ?? []
+  // The chart always gets 90 days (its own 7/30/90 switch); tiles and table follow the selected period.
+  const chart = aggregateStats(bookings, services, days90, 'Hors service')
+  const rows: CoversRow[] = chart.days.map(({ day, covers }) => ({ day, ...Object.fromEntries(covers.map((c, i) => [`s${i}`, c])) }))
+  const stats = aggregateStats(
+    bookings.filter((b) => b.day >= days[0]),
+    services,
+    days,
+    'Hors service',
+  )
   const { totals } = stats
-  const scale = niceScale(Math.max(0, ...stats.days.map((d) => d.covers.reduce((a, b) => a + b, 0))))
-
-  const tiles = [
-    { label: 'Couverts', value: totals.covers.toLocaleString('fr') },
-    { label: 'Taux d’annulation', value: percent(totals.cancelled, totals.bookings) },
-    { label: 'Taux de no-show', value: percent(totals.noShow, totals.seated + totals.noShow) },
-    { label: 'Réservations en ligne', value: percent(totals.online, totals.bookings) },
-  ]
+  const note = (text: string) => <span className="tw:text-muted-foreground">{text}</span>
 
   return page(
     <>
-      <header className="service__header">
-        <p className="service__kicker">{tenant.name}</p>
-        <h1>Statistiques</h1>
-        <nav className="service__tabs" aria-label="Période">
+      <header className="tw:flex tw:flex-col tw:gap-4 tw:md:flex-row tw:md:items-end tw:md:justify-between">
+        <div>
+          <p className="tw:text-sm tw:text-muted-foreground">{tenant.name}</p>
+          <h1 className="tw:mt-1 tw:text-3xl tw:font-semibold">Statistiques</h1>
+          <p className="tw:mt-1 tw:text-sm tw:text-muted-foreground">
+            Du {formatDay(days[0], 'fr')} au {formatDay(today, 'fr')} · {totals.bookings} réservation{totals.bookings > 1 ? 's' : ''}
+          </p>
+        </div>
+        <nav aria-label="Période" className="tw:inline-flex tw:self-start tw:rounded-lg tw:bg-muted tw:p-1 tw:md:self-auto">
           {PERIODS.map((p) => (
-            <Link key={p} href={`?days=${p}`} aria-current={p === period ? 'page' : undefined}>
-              {p} jours
-            </Link>
+            <Button key={p} variant={p === period ? 'outline' : 'ghost'} size="sm" asChild>
+              <Link href={`?days=${p}`} aria-current={p === period ? 'page' : undefined}>
+                {p} jours
+              </Link>
+            </Button>
           ))}
         </nav>
       </header>
 
-      <ul className="stats__tiles">
-        {tiles.map((tile) => (
-          <li key={tile.label} className="stats__tile">
-            <span className="stats__tile-label">{tile.label}</span>
-            <span className="stats__tile-value">{tile.value}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="stats__note">
-        {totals.bookings} réservation(s) du {formatDay(days[0], 'fr')} au {formatDay(today, 'fr')}. Le taux de no-show compte les
-        clients marqués « Arrivé » ou « Absent » dans Service du jour.
-      </p>
+      <section aria-label="Chiffres clés" className="tw:grid tw:grid-cols-2 tw:gap-3 tw:sm:gap-4 tw:xl:grid-cols-4">
+        <Kpi title="Couverts" value={totals.covers.toLocaleString('fr')} icon={<Users aria-hidden className="tw:size-4" />} footer={note('Clients venus ou attendus')} />
+        <Kpi
+          title="Taux d’annulation"
+          value={percent(totals.cancelled, totals.bookings)}
+          icon={<CalendarX aria-hidden className="tw:size-4" />}
+          footer={note(`${totals.cancelled} annulation${totals.cancelled > 1 ? 's' : ''}`)}
+        />
+        <Kpi
+          title="Taux de no-show"
+          value={percent(totals.noShow, totals.seated + totals.noShow)}
+          icon={<UserX aria-hidden className="tw:size-4" />}
+          footer={note('Parmi les arrivées notées en service')}
+        />
+        <Kpi
+          title="Réservations en ligne"
+          value={percent(totals.online, totals.bookings)}
+          icon={<Globe aria-hidden className="tw:size-4" />}
+          footer={note(`${totals.online} via le site`)}
+        />
+      </section>
 
-      <figure className="stats__chart" aria-labelledby="stats-chart-title">
-        <figcaption id="stats-chart-title" className="stats__chart-title">
-          Couverts par jour
-        </figcaption>
-        <ul className="stats__legend">
-          {stats.labels.map((label, i) => (
-            <li key={label}>
-              <span className="stats__swatch" data-series={i} aria-hidden /> {label} <strong>{totals.byLabel[i]}</strong>
-            </li>
-          ))}
-        </ul>
-        {/* The table below carries the same numbers for screen readers. */}
-        <div className="stats__plot" aria-hidden>
-          <div className="stats__axis">
-            {scale.ticks.map((tick) => (
-              <span key={tick} style={{ bottom: `${(tick / scale.max) * 100}%` }}>
-                {tick}
-              </span>
-            ))}
-          </div>
-          <div className="stats__area">
-            {scale.ticks.map((tick) => (
-              <span key={tick} className="stats__grid" style={{ bottom: `${(tick / scale.max) * 100}%` }} />
-            ))}
-            <div className="stats__bars">
-              {stats.days.map(({ day, covers }) => {
-                const total = covers.reduce((a, b) => a + b, 0)
-                const tip = `${formatDay(day, 'fr')} : ${total} couverts${total ? ` (${stats.labels.map((l, i) => (covers[i] ? `${l} ${covers[i]}` : null)).filter(Boolean).join(', ')})` : ''}`
-                return (
-                  <div key={day} className="stats__col" title={tip}>
-                    <div className="stats__stack" style={{ height: `${(total / scale.max) * 100}%` }}>
-                      {covers.map((value, i) => (value ? <span key={i} data-series={i} style={{ flexGrow: value }} /> : null))}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-        <div className="stats__x" aria-hidden>
-          <span>{short(days[0])}</span>
-          <span>{short(days[Math.floor(days.length / 2)])}</span>
-          <span>{short(today)}</span>
-        </div>
-      </figure>
+      <CoversChart rows={rows} series={chart.labels} initialRange={period} />
 
-      <details className="stats__data">
-        <summary>Voir les données</summary>
-        <table>
-          <caption className="sr-only">Couverts par jour et par service</caption>
-          <thead>
-            <tr>
-              <th scope="col">Jour</th>
-              {stats.labels.map((label) => (
-                <th key={label} scope="col">
-                  {label}
-                </th>
-              ))}
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.days
-              .filter((d) => d.covers.some(Boolean))
-              .map(({ day, covers }) => (
-                <tr key={day}>
-                  <th scope="row">{formatDay(day, 'fr')}</th>
-                  {covers.map((value, i) => (
-                    <td key={i}>{value}</td>
+      <Card>
+        <CardHeader>
+          <CardTitle className="tw:text-base">Répartition par service</CardTitle>
+          <CardDescription>Couverts sur {period} jours</CardDescription>
+        </CardHeader>
+        <CardContent className="tw:flex tw:flex-col tw:gap-4">
+          <details className="tw:group">
+            <summary className="tw:cursor-pointer tw:text-sm tw:font-medium tw:text-primary">Voir les données</summary>
+            <Table className="tw:mt-3" data-testid="stats-data">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Jour</TableHead>
+                  {stats.labels.map((label) => (
+                    <TableHead key={label} className="tw:text-right">
+                      {label}
+                    </TableHead>
                   ))}
-                  <td>{covers.reduce((a, b) => a + b, 0)}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </details>
+                  <TableHead className="tw:text-right">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {stats.days
+                  .filter((d) => d.covers.some(Boolean))
+                  .map(({ day, covers }) => (
+                    <TableRow key={day}>
+                      <TableHead scope="row" className="tw:font-normal">
+                        {formatDay(day, 'fr')}
+                      </TableHead>
+                      {covers.map((value, i) => (
+                        <TableCell key={i} className="tw:text-right tw:tabular-nums">
+                          {value}
+                        </TableCell>
+                      ))}
+                      <TableCell className="tw:text-right tw:font-medium tw:tabular-nums">{covers.reduce((a, b) => a + b, 0)}</TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </details>
+          <ul className="tw:grid tw:gap-3 tw:sm:grid-cols-3">
+            {stats.labels.map((label, i) => (
+              <li key={label} className="tw:rounded-lg tw:bg-muted tw:p-4">
+                <p className="tw:text-sm tw:text-muted-foreground">{label}</p>
+                <p className="tw:mt-1 tw:text-2xl tw:font-semibold tw:tabular-nums">{totals.byLabel[i]}</p>
+                <p className="tw:text-xs tw:text-muted-foreground">{percent(totals.byLabel[i], totals.covers)} des couverts</p>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
     </>,
   )
 }

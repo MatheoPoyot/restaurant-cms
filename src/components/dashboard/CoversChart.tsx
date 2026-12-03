@@ -15,8 +15,19 @@ const long = (day: string) =>
   new Intl.DateTimeFormat('fr', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 
 /** Covers per day, stacked by service, over the last 7, 30 or 90 days (series colors follow the service order). */
-export function CoversChart({ rows, series }: { rows: CoversRow[]; series: string[] }) {
-  const [range, setRange] = useState<(typeof RANGES)[number]>(30)
+export function CoversChart({
+  rows,
+  series,
+  initialRange = 30,
+  fill = false,
+}: {
+  rows: CoversRow[]
+  series: string[]
+  initialRange?: (typeof RANGES)[number]
+  /** Stretch to the card height (only where a grid gives the card one, like the dashboard on wide screens). */
+  fill?: boolean
+}) {
+  const [range, setRange] = useState<(typeof RANGES)[number]>(initialRange)
   const data = rows.slice(-range)
   const config: ChartConfig = Object.fromEntries(series.map((label, i) => [`s${i}`, { label, color: `var(--chart-${(i % 3) + 1})` }]))
   const total = data.reduce((sum, row) => sum + series.reduce((s, _, i) => s + (row[`s${i}`] ?? 0), 0), 0)
@@ -47,7 +58,7 @@ export function CoversChart({ rows, series }: { rows: CoversRow[]; series: strin
         </CardAction>
       </CardHeader>
       <CardContent className="tw:flex-1 tw:px-2 tw:sm:px-6">
-        <ChartContainer config={config} className="tw:aspect-auto tw:h-full tw:min-h-64 tw:w-full">
+        <ChartContainer config={config} className={`tw:aspect-auto tw:w-full ${fill ? 'tw:h-64 tw:xl:h-full tw:xl:min-h-64' : 'tw:h-72'}`}>
           <AreaChart data={data} accessibilityLayer margin={{ left: 0, right: 8, top: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={28} tickFormatter={short} />

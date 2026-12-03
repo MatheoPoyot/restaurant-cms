@@ -7,11 +7,8 @@ import {
   Check,
   ExternalLink,
   Hourglass,
-  Minus,
   Newspaper,
   Plus,
-  TrendingDown,
-  TrendingUp,
   UserX,
   Users,
   UtensilsCrossed,
@@ -38,63 +35,16 @@ import { coversOf, groupByService } from '@/service/day'
 import { aggregateStats } from '@/stats/aggregate'
 
 import { CoversChart, type CoversRow } from './CoversChart'
+import { Kpi, STATUS, StatusBadge, Trend } from './parts'
 
 import './dashboard.css'
 
 type Row = Pick<Reservation, 'id' | 'day' | 'time' | 'partySize' | 'status' | 'source' | 'name' | 'phone' | 'notes'>
 
-const STATUS: Record<Reservation['status'], { label: string; dot: string }> = {
-  pending: { label: 'À valider', dot: 'tw:bg-warning' },
-  confirmed: { label: 'Confirmée', dot: 'tw:bg-chart-1' },
-  seated: { label: 'Arrivée', dot: 'tw:bg-success' },
-  'no-show': { label: 'Absent', dot: 'tw:bg-destructive' },
-  declined: { label: 'Refusée', dot: 'tw:bg-muted-foreground' },
-  cancelled: { label: 'Annulée', dot: 'tw:bg-muted-foreground' },
-}
 const SHOWN = 8
 
 const dayLabel = (day: string, today: string) =>
   day === today ? 'Aujourd’hui' : day === addDays(today, 1) ? 'Demain' : formatDay(day, 'fr').replace(/ \d{4}$/, '')
-
-/** Status as a dot plus words: never color alone. */
-function StatusBadge({ status }: { status: Reservation['status'] }) {
-  return (
-    <Badge variant="outline" className="tw:gap-1.5 tw:font-normal">
-      <span aria-hidden className={`tw:size-2 tw:rounded-full ${STATUS[status].dot}`} />
-      {STATUS[status].label}
-    </Badge>
-  )
-}
-
-/** "+12 %" with an arrow and the period it compares to; neutral colors, the words carry the meaning. */
-function Trend({ value, unit = ' %', suffix }: { value: number | null; unit?: string; suffix: string }) {
-  if (value === null) return <span className="tw:text-muted-foreground">Pas de comparaison possible</span>
-  const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus
-  return (
-    <span className="tw:flex tw:flex-wrap tw:items-center tw:gap-x-1 tw:text-muted-foreground">
-      <span className="tw:inline-flex tw:items-center tw:gap-1 tw:font-medium tw:whitespace-nowrap tw:text-foreground">
-        <Icon aria-hidden className="tw:size-4" />
-        {value > 0 ? '+' : value < 0 ? '−' : ''}
-        {Math.abs(value)}
-        {unit}
-      </span>
-      {suffix}
-    </span>
-  )
-}
-
-function Kpi({ title, value, icon, footer }: { title: string; value: ReactNode; icon: ReactNode; footer: ReactNode }) {
-  return (
-    <Card className="tw:gap-3">
-      <CardHeader>
-        <CardDescription>{title}</CardDescription>
-        <CardTitle className="tw:text-2xl tw:font-semibold tw:tabular-nums tw:sm:text-3xl">{value}</CardTitle>
-        <CardAction className="tw:rounded-lg tw:bg-muted tw:p-2 tw:text-muted-foreground">{icon}</CardAction>
-      </CardHeader>
-      <CardFooter className="tw:text-xs tw:sm:text-sm">{footer}</CardFooter>
-    </Card>
-  )
-}
 
 function ReservationTable({ rows, today, actions, empty }: { rows: Row[]; today: string; actions: 'answer' | 'arrival' | 'none'; empty: string }) {
   if (!rows.length) return <p className="tw:py-10 tw:text-center tw:text-sm tw:text-muted-foreground">{empty}</p>
@@ -330,7 +280,7 @@ export async function DashboardView(props: AdminViewServerProps) {
       <div className="tw:grid tw:gap-4 tw:xl:grid-cols-3">
         <div className="tw:xl:col-span-2">
           {isOwner ? (
-            <CoversChart rows={rows} series={stats.labels} />
+            <CoversChart rows={rows} series={stats.labels} fill />
           ) : (
             <Card className="tw:h-full">
               <CardHeader>

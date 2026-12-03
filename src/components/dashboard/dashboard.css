@@ -7,6 +7,7 @@
 @import 'tailwindcss/utilities.css' source(none);
 @source '../ui';
 @source './';
+@source '../admin';
 
 /* Payload's admin sets html to 13px: rem-based sizes would come out ~20 % too small, so pin them in px. */
 @theme {
@@ -19,6 +20,8 @@
   --text-2xl: 24px;
   --text-3xl: 30px;
   --text-4xl: 36px;
+  /* Fraunces, loaded for the back-office in src/app/(payload)/layout.tsx. */
+  --font-serif: var(--font-admin-serif), Georgia, serif;
 }
 
 /* Payload puts data-theme="dark" on <html>. */
