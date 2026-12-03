@@ -40,7 +40,8 @@ export default async function PlatformHome() {
                       media={cover}
                       size="card"
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      priority={i < 2}
+                      // Only the first card is the LCP on phones: a second eager image would compete with it.
+                      priority={i === 0}
                       className="img-zoom aspect-[4/5] w-full object-cover"
                     />
                   ) : (

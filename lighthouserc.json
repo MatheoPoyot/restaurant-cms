@@ -7,7 +7,7 @@
         "http://localhost:3000/le-petit-bistrot/fr/menu",
         "http://localhost:3000/sakura-ramen/fr/info"
       ],
-      "numberOfRuns": 1
+      "numberOfRuns": 3
     },
     "assert": {
       "assertions": {
