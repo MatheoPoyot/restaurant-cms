@@ -54,5 +54,6 @@ export const THEMES = [
   { label: 'Street food audacieux (crème, contrastes forts, ombres franches)', value: 'street' },
   { label: 'Gastronomique sombre (toujours sombre, dorés discrets)', value: 'gastro' },
   { label: 'Brasserie rétro (Art déco, filets doubles)', value: 'brasserie' },
+  { label: 'Trattoria chaleureuse (crème, serif italique, photos en arche)', value: 'trattoria' },
 ] as const
 export type ThemeKey = (typeof THEMES)[number]['value']

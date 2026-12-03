@@ -3,6 +3,7 @@ import * as migration_20261118_082058_service_statuses from './20261118_082058_s
 import * as migration_20261118_084507_waitlist from './20261118_084507_waitlist';
 import * as migration_20261118_092511_live_preview_autosave from './20261118_092511_live_preview_autosave';
 import * as migration_20261118_093550_site_themes from './20261118_093550_site_themes';
+import * as migration_20261202_115236_trattoria_theme from './20261202_115236_trattoria_theme';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261118_093550_site_themes.up,
     down: migration_20261118_093550_site_themes.down,
-    name: '20261118_093550_site_themes'
+    name: '20261118_093550_site_themes',
+  },
+  {
+    up: migration_20261202_115236_trattoria_theme.up,
+    down: migration_20261202_115236_trattoria_theme.down,
+    name: '20261202_115236_trattoria_theme'
   },
 ];

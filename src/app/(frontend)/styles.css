@@ -250,6 +250,19 @@
   --radius-2xl: 0.25rem;
   --radius-3xl: 0.375rem;
 }
+/* Trattoria: warm cream, espresso ink, tomato red brand. */
+[data-site-theme='trattoria'] {
+  --color-paper: #fbf5ea;
+  --color-surface: #fffdf8;
+  --color-ink: #2b1f19;
+  --color-ink-soft: #66554a;
+  --color-line: #e7dac7;
+  --color-line-strong: #8a7565;
+  --color-night: #2b1f19;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.75rem;
+  background-image: none;
+}
 /* Fine dining: always dark, whatever the device setting. */
 [data-site-theme='gastro'] {
   color-scheme: dark;
@@ -285,6 +298,15 @@
     --color-line: #fff8e7;
     --color-line-strong: #fff8e7;
     --color-night: #000000;
+  }
+  [data-site-theme='trattoria'] {
+    --color-paper: #17120f;
+    --color-surface: #211a16;
+    --color-ink: #f6ece0;
+    --color-ink-soft: #c6b5a4;
+    --color-line: #3a2f28;
+    --color-line-strong: #917f6f;
+    --color-night: #0e0b09;
   }
   [data-site-theme='brasserie'] {
     --color-paper: #15130f;
@@ -361,6 +383,25 @@
   .leader {
     border-bottom-style: solid;
     border-bottom-width: 2px;
+  }
+}
+
+/* Trattoria: soft serif with italic accents, hairline rules, no numbering, rounded controls. */
+[data-site-theme='trattoria'] {
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .section-number::before {
+    content: none;
+  }
+  .section-heading {
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+  .leader {
+    border-color: color-mix(in oklab, var(--color-ink) 22%, transparent);
   }
 }
 

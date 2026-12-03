@@ -14,6 +14,7 @@ export const THEME_PAPERS: Record<ThemeKey, [light: string, dark: string]> = {
   street: ['#fff8e7', '#121212'],
   gastro: ['#0e0d0c', '#0e0d0c'],
   brasserie: ['#f2e8d5', '#15130f'],
+  trattoria: ['#fbf5ea', '#17120f'],
 }
 
 /**

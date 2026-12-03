@@ -9,7 +9,8 @@ export const bodyFont = Karla({ subsets: ['latin'], variable: '--font-body', dis
 // Only the font actually used by a page is downloaded by the browser (preload: false).
 // next/font needs literal options (analyzed at build time), hence the repetition.
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-heading-family', display: 'swap', preload: false })
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-heading-family', display: 'swap', preload: false })
+// Italic too: the trattoria theme sets its accents in italic.
+const fraunces = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-heading-family', display: 'swap', preload: false })
 const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-heading-family', display: 'swap', preload: false })
 const dmSerif = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: '--font-heading-family', display: 'swap', preload: false })
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-heading-family', display: 'swap', preload: false })

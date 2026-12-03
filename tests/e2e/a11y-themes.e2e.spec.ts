@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 
 import { base } from './helpers'
 
-// The seed uses street, brasserie and minimal (covered by a11y.e2e.spec.ts); this file checks the
-// two other themes by switching one demo restaurant, then puts it back.
+// The seed uses trattoria, brasserie and minimal (covered by a11y.e2e.spec.ts); this file checks the
+// three other themes by switching one demo restaurant, then puts it back.
 test.describe.configure({ mode: 'serial' })
 
 async function sakuraSettings() {
@@ -15,7 +15,7 @@ async function sakuraSettings() {
   const { docs } = await payload.find({ collection: 'restaurant-settings', where: { tenant: { equals: tenants[0].id } }, limit: 1 })
   return { payload, settings: docs[0] }
 }
-async function setTheme(theme: 'printed' | 'gastro' | 'minimal') {
+async function setTheme(theme: 'printed' | 'gastro' | 'street' | 'minimal') {
   const { payload, settings } = await sakuraSettings()
   await payload.update({ collection: 'restaurant-settings', id: settings.id, data: { theme } })
 }
@@ -24,7 +24,7 @@ test.afterAll(async () => {
   await setTheme('minimal')
 })
 
-for (const theme of ['printed', 'gastro'] as const) {
+for (const theme of ['printed', 'gastro', 'street'] as const) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${theme} theme (${colorScheme}) has no serious accessibility issue`, async ({ browser }) => {
       await setTheme(theme)

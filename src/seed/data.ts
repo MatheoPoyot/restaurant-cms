@@ -117,9 +117,9 @@ export const RESTAURANTS: SeedRestaurant[] = [
   {
     name: 'Pizzeria Nonna',
     slug: 'pizzeria-nonna',
-    color: '#15803d',
-    font: 'anton',
-    theme: 'street',
+    color: '#b3261e',
+    font: 'fraunces',
+    theme: 'trattoria',
     cuisine: { fr: 'Pizzeria napolitaine', en: 'Neapolitan pizzeria', it: 'Pizzeria napoletana' },
     locales: ['fr', 'it', 'en'],
     mode: 'auto',
@@ -131,7 +131,7 @@ export const RESTAURANTS: SeedRestaurant[] = [
       en: 'Our Neapolitan grandmother’s recipes, with produce imported straight from Campania.',
       it: 'Le ricette della nostra nonna napoletana, con prodotti importati direttamente dalla Campania.',
     },
-    cover: { file: 'pizzeria-four', alt: { fr: 'Four à bois de la pizzeria', en: 'The pizzeria’s wood-fired oven', it: 'Il forno a legna della pizzeria' } },
+    cover: { file: 'pizzeria-four-neuf', alt: { fr: 'Four à bois de la pizzeria', en: 'The pizzeria’s wood-fired oven', it: 'Il forno a legna della pizzeria' } },
     gallery: [
       { file: 'pizzeria-pizzaiolo', alt: { fr: 'Le pizzaiolo au four', en: 'The pizzaiolo at the oven', it: 'Il pizzaiolo al forno' } },
       { file: 'pizzeria-enfournement', alt: { fr: 'Une pizza dans le four à bois', en: 'A pizza in the wood-fired oven', it: 'Una pizza nel forno a legna' } },
@@ -171,7 +171,7 @@ export const RESTAURANTS: SeedRestaurant[] = [
       ],
     },
     posts: [
-      { slug: 'nouveau-four', kind: 'news', title: { fr: 'Notre nouveau four est arrivé', en: 'Our new oven has arrived', it: 'È arrivato il nostro nuovo forno' }, excerpt: { fr: 'Construit à la main à Naples.', en: 'Hand-built in Naples.', it: 'Costruito a mano a Napoli.' }, body: { fr: ['Construit à la main à Naples, il cuit une pizza en 90 secondes.'], en: ['Hand-built in Naples, it bakes a pizza in 90 seconds.'], it: ['Costruito a mano a Napoli, cuoce una pizza in 90 secondi.'] } , photo: 'pizzeria-four-neuf' },
+      { slug: 'nouveau-four', kind: 'news', title: { fr: 'Notre nouveau four est arrivé', en: 'Our new oven has arrived', it: 'È arrivato il nostro nuovo forno' }, excerpt: { fr: 'Construit à la main à Naples.', en: 'Hand-built in Naples.', it: 'Costruito a mano a Napoli.' }, body: { fr: ['Construit à la main à Naples, il cuit une pizza en 90 secondes.'], en: ['Hand-built in Naples, it bakes a pizza in 90 seconds.'], it: ['Costruito a mano a Napoli, cuoce una pizza in 90 secondi.'] } , photo: 'pizzeria-four' },
       { slug: 'atelier-pizza-enfants', kind: 'event', title: { fr: 'Atelier pizza pour les enfants', en: 'Pizza workshop for kids', it: 'Laboratorio di pizza per bambini' }, excerpt: { fr: 'Les petits chefs mettent la main à la pâte.', en: 'Little chefs get their hands in the dough.', it: 'I piccoli chef mettono le mani in pasta.' }, body: { fr: ['Un samedi par mois, nos pizzaïolos accueillent les enfants de 6 à 12 ans.'], en: ['One Saturday a month, our pizzaioli welcome children aged 6 to 12.'], it: ['Un sabato al mese, i nostri pizzaioli accolgono i bambini dai 6 ai 12 anni.'] } , photo: 'pizzeria-pelle' },
     ],
   },

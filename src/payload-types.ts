@@ -218,7 +218,7 @@ export interface RestaurantSetting {
   logo?: (number | null) | Media;
   cover?: (number | null) | Media;
   primaryColor?: string | null;
-  theme: 'printed' | 'minimal' | 'street' | 'gastro' | 'brasserie';
+  theme: 'printed' | 'minimal' | 'street' | 'gastro' | 'brasserie' | 'trattoria';
   font?: ('playfair' | 'fraunces' | 'cormorant' | 'dm-serif' | 'bricolage' | 'anton' | 'poiret') | null;
   gallery?: (number | Media)[] | null;
   address?: string | null;
