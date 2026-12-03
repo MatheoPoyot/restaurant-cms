@@ -18,7 +18,9 @@ describe('cancel token', () => {
     expect(verifyCancelToken(token)).toBe(42)
     const [, sig] = token.split('.')
     expect(verifyCancelToken(`43.${sig}`)).toBeNull()
-    expect(verifyCancelToken(`42.${sig.slice(0, -1)}A`)).toBeNull()
+    // Always a different character: the last one alone was already 'A' one time in 16.
+    const tampered = (sig[0] === 'A' ? 'B' : 'A') + sig.slice(1)
+    expect(verifyCancelToken(`42.${tampered}`)).toBeNull()
     expect(verifyCancelToken('42')).toBeNull()
     expect(verifyCancelToken(undefined)).toBeNull()
   })
