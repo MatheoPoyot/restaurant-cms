@@ -160,6 +160,9 @@ test('owners see their restaurant tools but not the platform list', async ({ pag
   for (const shown of ['Réglages du restaurant', 'Utilisateurs', 'Plats', 'Réservations'])
     await expect(nav.getByRole('link', { name: shown, exact: true })).toBeAttached()
   await expect(nav.getByRole('link', { name: 'Restaurants', exact: true })).toHaveCount(0)
+  // The settings are one document per restaurant: owners land on theirs (multi-tenant plugin patch).
+  await page.goto(`${base}/admin/collections/restaurant-settings`)
+  await expect(page).toHaveURL(/\/admin\/collections\/restaurant-settings\/\d+$/)
 })
 
 test('unknown restaurants and disabled languages are 404', async ({ page }) => {

@@ -89,7 +89,7 @@ export const firstUserIsSuperAdmin: CollectionAfterChangeHook<User> = async ({ d
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Utilisateur', plural: 'Utilisateurs' },
-  admin: { hidden: hiddenBelow('owner'), useAsTitle: 'email', defaultColumns: ['email', 'name', 'tenants'] },
+  admin: { group: 'Restaurant', hidden: hiddenBelow('owner'), useAsTitle: 'email', defaultColumns: ['email', 'name', 'tenants'] },
   auth: {
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000,

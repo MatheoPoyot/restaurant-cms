@@ -139,7 +139,7 @@ const icalEndpoint: Endpoint = {
 export const Reservations: CollectionConfig = {
   slug: 'reservations',
   labels: { singular: 'Réservation', plural: 'Réservations' },
-  admin: {
+  admin: { group: 'Salle',
     hidden: hiddenBelow('staff'),
     useAsTitle: 'name',
     defaultColumns: ['day', 'time', 'name', 'partySize', 'status'],

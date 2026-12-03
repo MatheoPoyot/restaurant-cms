@@ -1,4 +1,12 @@
 // Custom admin screens (src/components/admin). Payload theme variables keep light/dark admin themes.
+@use './theme';
+@use './styles/base';
+@use './styles/buttons';
+@use './styles/forms';
+@use './styles/lists';
+@use './styles/documents';
+@use './styles/nav';
+@use './styles/login';
 
 .service {
   padding-bottom: calc(var(--base) * 3);

@@ -1,0 +1,27 @@
+// Document edit view.
+.doc-header__title {
+  font-size: 2.25rem;
+}
+
+.doc-controls::before {
+  background: color-mix(in oklab, var(--theme-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+// Sidebar fields of a document read as a card.
+.document-fields__sidebar {
+  background: var(--theme-elevation-0);
+}
+
+.collapsible,
+.array-field__row,
+.blocks-field__row {
+  border-radius: var(--style-radius-m);
+}
+
+.popup__content,
+.drawer__content,
+.payload-toast-container .toast {
+  border-radius: var(--style-radius-l);
+  box-shadow: var(--shadow-soft);
+}

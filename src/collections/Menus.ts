@@ -7,7 +7,7 @@ import { validateTime } from '@/fields/validators'
 export const Menus: CollectionConfig = {
   slug: 'menus',
   labels: { singular: 'Carte', plural: 'Cartes' },
-  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'title', defaultColumns: ['title', 'order', 'updatedAt'] },
+  admin: { group: 'Carte', hidden: hiddenBelow('editor'), useAsTitle: 'title', defaultColumns: ['title', 'order', 'updatedAt'] },
   defaultSort: 'order',
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

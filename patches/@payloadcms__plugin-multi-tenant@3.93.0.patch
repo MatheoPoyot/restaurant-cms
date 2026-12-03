@@ -1,0 +1,15 @@
+diff --git a/dist/components/GlobalViewRedirect/index.js b/dist/components/GlobalViewRedirect/index.js
+index 36391e25b7ecf6764e0fe5cad341dd69677ff7a4..4f1f2644f2cd66c566e84acf9b33460565cb33d9 100644
+--- a/dist/components/GlobalViewRedirect/index.js
++++ b/dist/components/GlobalViewRedirect/index.js
+@@ -11,8 +11,8 @@ export const GlobalViewRedirect = async (args)=>{
+             headers,
+             payload: args.payload,
+             tenantFieldName: args.tenantFieldName,
+-            tenantsArrayFieldName: args.tenantArrayFieldName,
+-            tenantsArrayTenantFieldName: args.tenantArrayTenantFieldName,
++            tenantsArrayFieldName: args.tenantsArrayFieldName,
++            tenantsArrayTenantFieldName: args.tenantsArrayTenantFieldName,
+             tenantsCollectionSlug: args.tenantsCollectionSlug,
+             useAsTitle: args.useAsTitle,
+             user: args.user,

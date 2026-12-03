@@ -7,7 +7,7 @@ import { previewUrl } from '@/lib/preview'
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Actu / événement', plural: 'Actus & événements' },
-  admin: { hidden: hiddenBelow('editor'), livePreview: { url: previewUrl('/news') }, useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedAt', '_status'] },
+  admin: { group: 'Contenu', hidden: hiddenBelow('editor'), livePreview: { url: previewUrl('/news') }, useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedAt', '_status'] },
   defaultSort: '-publishedAt',
   access: editorContentAccess(publishedInActiveTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

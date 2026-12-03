@@ -12,7 +12,7 @@ const priceFields = [
 export const Dishes: CollectionConfig = {
   slug: 'dishes',
   labels: { singular: 'Plat', plural: 'Plats' },
-  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'name', defaultColumns: ['name', 'available', 'updatedAt'] },
+  admin: { group: 'Carte', hidden: hiddenBelow('editor'), useAsTitle: 'name', defaultColumns: ['name', 'available', 'updatedAt'] },
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },
   fields: [
@@ -23,6 +23,7 @@ export const Dishes: CollectionConfig = {
       name: 'prices',
       label: 'Prix',
       type: 'array',
+      labels: { singular: 'Prix', plural: 'Prix' },
       minRows: 1,
       required: true,
       fields: [{ type: 'row', fields: [...priceFields] }],
@@ -31,6 +32,7 @@ export const Dishes: CollectionConfig = {
       name: 'extras',
       label: 'Suppléments',
       type: 'array',
+      labels: { singular: 'Supplément', plural: 'Suppléments' },
       fields: [{ type: 'row', fields: [...priceFields] }],
     },
     { name: 'allergens', label: 'Allergènes', type: 'select', hasMany: true, options: [...ALLERGENS] },

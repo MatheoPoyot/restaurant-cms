@@ -7,7 +7,7 @@ import { activeTenant, editorContentAccess, enforceTenantRole, hiddenBelow } fro
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Image', plural: 'Images' },
-  admin: { hidden: hiddenBelow('editor') },
+  admin: { group: 'Contenu', hidden: hiddenBelow('editor') },
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },
   upload: {

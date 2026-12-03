@@ -37,3 +37,5 @@ Demo photos used by the seed, from Wikimedia Commons, resized and re-encoded. Ea
 | ramen-bol.jpg | [Tonkotsu ramen Stockholm.jpg](https://commons.wikimedia.org/wiki/File:Tonkotsu_ramen_Stockholm.jpg) | ArildV | CC BY-SA 4.0 |
 | ramen-facade.jpg | [Ramen shop by ngader in Tsukiji, Tokyo.jpg](https://commons.wikimedia.org/wiki/File:Ramen_shop_by_ngader_in_Tsukiji,_Tokyo.jpg) | ngader from Tsukiji fish market, Tokyo | CC BY 2.0 |
 | ramen-sake.jpg | [Ramen Cooking Tokyo - ramen sushi sake set.jpg](https://commons.wikimedia.org/wiki/File:Ramen_Cooking_Tokyo_-_ramen_sushi_sake_set.jpg) | Junichiro Ozaki | CC BY-SA 4.0 |
+
+`public/admin/login.jpg` (back-office login background) is a copy of `pizzeria-four-neuf.jpg` above, same author and license.

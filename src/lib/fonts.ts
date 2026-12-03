@@ -17,6 +17,9 @@ const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-he
 const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-heading-family', display: 'swap', preload: false })
 const poiret = Poiret_One({ subsets: ['latin'], weight: '400', variable: '--font-heading-family', display: 'swap', preload: false })
 
+// Back-office titles (src/app/(payload)/theme.scss → --font-serif). Karla (bodyFont) sets the admin's --font-body.
+export const adminSerif = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-admin-serif', display: 'swap' })
+
 export const HEADING_FONTS: Record<FontKey, { variable: string }> = {
   playfair,
   fraunces,

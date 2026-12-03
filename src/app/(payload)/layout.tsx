@@ -6,6 +6,8 @@ import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
+import { adminSerif, bodyFont } from '@/lib/fonts'
+
 import { importMap } from './admin/importMap.js'
 import './custom.scss'
 
@@ -23,7 +25,8 @@ const serverFunction: ServerFunctionClient = async function (args) {
 }
 
 const Layout = ({ children }: Args) => (
-  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+  // Fonts for the back-office theme (theme.scss): Karla sets --font-body, Fraunces --font-admin-serif.
+  <RootLayout config={config} htmlProps={{ className: `${bodyFont.variable} ${adminSerif.variable}` }} importMap={importMap} serverFunction={serverFunction}>
     {children}
   </RootLayout>
 )

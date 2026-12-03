@@ -1,0 +1,48 @@
+// Text inputs, textareas, selects and the rich-text editor.
+.field-type :is(input:not([type='checkbox']):not([type='radio']), textarea),
+.react-select-container .react-select,
+.rich-text-lexical .editor-container,
+.search-filter {
+  border-radius: var(--style-radius-m) !important;
+  box-shadow: none !important;
+}
+
+.field-type :is(input:not([type='checkbox']):not([type='radio']), textarea):focus,
+.react-select:focus-within,
+.search-filter:focus-within {
+  border-color: var(--admin-accent) !important;
+  box-shadow: 0 0 0 3px var(--admin-accent-soft) !important;
+  outline: none;
+}
+
+.field-label:not(.unstyled) {
+  font-weight: 600;
+  color: var(--theme-elevation-800);
+}
+
+.field-description {
+  color: var(--theme-elevation-600);
+}
+
+// Tabs of a document (e.g. restaurant settings): a calm underline in the accent.
+.tabs-field__tab-button {
+  color: var(--theme-elevation-600);
+  opacity: 1;
+
+  &--active {
+    color: var(--theme-elevation-1000);
+
+    &::after {
+      background: var(--admin-accent) !important;
+    }
+  }
+}
+
+.checkbox-input__input {
+  border-radius: 6px;
+}
+.checkbox-input--checked .checkbox-input__input {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-accent-contrast);
+}

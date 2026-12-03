@@ -24,7 +24,7 @@ const emailOffer: CollectionAfterChangeHook<WaitlistEntry> = async ({ doc, previ
 export const Waitlist: CollectionConfig = {
   slug: 'waitlist',
   labels: { singular: 'Demande en attente', plural: 'Liste d’attente' },
-  admin: {
+  admin: { group: 'Salle',
     hidden: hiddenBelow('staff'),
     useAsTitle: 'name',
     defaultColumns: ['day', 'time', 'partySize', 'name', 'status'],

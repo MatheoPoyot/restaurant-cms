@@ -6,7 +6,7 @@ import { validateDay } from '@/fields/validators'
 export const SetMenus: CollectionConfig = {
   slug: 'set-menus',
   labels: { singular: 'Formule', plural: 'Formules' },
-  admin: { hidden: hiddenBelow('editor'), useAsTitle: 'name', defaultColumns: ['name', 'price', 'validUntil'] },
+  admin: { group: 'Carte', hidden: hiddenBelow('editor'), useAsTitle: 'name', defaultColumns: ['name', 'price', 'validUntil'] },
   defaultSort: 'order',
   access: editorContentAccess(activeTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

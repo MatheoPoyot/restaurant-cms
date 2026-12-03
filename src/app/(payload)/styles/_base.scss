@@ -1,0 +1,41 @@
+// Typography and global details. Payload's own rules sit in `@layer payload-default`: these win.
+
+h1,
+h2,
+h3,
+.render-title,
+.doc-header__title,
+.list-header__title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: var(--admin-accent);
+  color: var(--admin-accent-contrast);
+}
+
+// One focus style everywhere: a soft tomato ring.
+:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+.template-default__wrap {
+  background: var(--theme-bg);
+}
+
+// Secondary labels Payload dims below AA contrast (found by axe): the locale switcher, the inactive document
+// tabs, the "Add row" button of arrays and the upload drop zone hints.
+.localizer-button__label,
+.array-field__add-row .btn__label,
+.upload__dropzoneContent__orText,
+.upload__dragAndDropText,
+.upload-relationship-details__meta,
+.file-field__orText,
+.file-field__dragAndDropText,
+.tabs-field__tab-button:not(.tabs-field__tab-button--active) {
+  color: var(--theme-elevation-600);
+  opacity: 1;
+}

@@ -1,0 +1,33 @@
+// Payload buttons read their colors from these variables.
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease;
+
+  &:active:not(.btn--disabled) {
+    transform: scale(0.98);
+  }
+}
+
+.btn--style-primary {
+  --bg-color: var(--admin-accent);
+  --color: var(--admin-accent-contrast);
+  --hover-bg: var(--admin-accent-hover);
+}
+
+.btn--style-secondary {
+  --bg-color: transparent;
+  --color: var(--theme-elevation-800);
+  --hover-bg: var(--theme-elevation-50);
+  box-shadow: inset 0 0 0 1px var(--theme-elevation-200);
+}
+
+// "Create new", "Bulk upload"… next to a list or document title.
+.btn--style-pill {
+  --bg-color: var(--admin-accent-soft);
+  --color: var(--admin-accent);
+  --hover-bg: color-mix(in oklab, var(--admin-accent) 20%, transparent);
+  --hover-color: var(--admin-accent);
+}

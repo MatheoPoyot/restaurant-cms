@@ -11,7 +11,7 @@ export const RESERVED_PAGE_SLUGS = ['menu', 'book', 'news', 'info']
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'Page', plural: 'Pages' },
-  admin: { hidden: hiddenBelow('editor'), livePreview: { url: previewUrl('') }, useAsTitle: 'title', defaultColumns: ['title', 'slug', 'showInNav', '_status'] },
+  admin: { group: 'Contenu', hidden: hiddenBelow('editor'), livePreview: { url: previewUrl('') }, useAsTitle: 'title', defaultColumns: ['title', 'slug', 'showInNav', '_status'] },
   defaultSort: 'order',
   access: editorContentAccess(publishedInActiveTenant),
   hooks: { beforeChange: [enforceTenantRole('editor')] },

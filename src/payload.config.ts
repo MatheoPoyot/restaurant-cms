@@ -66,7 +66,10 @@ export default buildConfig({
         // The /admin home: KPIs, charts, bookings to handle, menu and content (shadcn/ui).
         dashboard: { Component: '/components/dashboard/DashboardView#DashboardView' },
       },
-      afterNavLinks: ['/components/admin/AdminNavLinks#AdminNavLinks'],
+      // Sidebar with sections and icons (also lists the custom screens), brand mark and login welcome.
+      Nav: '/components/admin/Nav#Nav',
+      graphics: { Logo: '/components/admin/graphics#Logo', Icon: '/components/admin/graphics#Icon' },
+      beforeLogin: ['/components/admin/LoginWelcome#LoginWelcome'],
     },
     importMap: { baseDir: path.resolve(dirname) },
   },
@@ -152,6 +155,18 @@ export default buildConfig({
         },
       },
     }),
+    // French labels for the multi-tenant plugin's membership field on users (the plugin has no option for them).
+    (config) => {
+      const users = config.collections?.find((c) => c.slug === 'users')
+      const field = users?.fields.find((f) => 'name' in f && f.name === 'tenants')
+      if (field?.type === 'array') {
+        field.label = 'Restaurants'
+        field.labels = { singular: 'Restaurant', plural: 'Restaurants' }
+        const tenant = field.fields.find((f) => 'name' in f && f.name === 'tenant')
+        if (tenant?.type === 'relationship') tenant.label = 'Restaurant'
+      }
+      return config
+    },
     seoPlugin({
       collections: ['pages', 'posts'],
       uploadsCollection: 'media',

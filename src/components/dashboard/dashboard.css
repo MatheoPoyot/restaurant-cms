@@ -32,8 +32,9 @@
   --card-foreground: var(--theme-text);
   --popover: var(--theme-elevation-0);
   --popover-foreground: var(--theme-text);
-  --primary: var(--theme-elevation-1000);
-  --primary-foreground: var(--theme-elevation-0);
+  /* Back-office accent (src/app/(payload)/theme.scss), already lifted for dark mode. */
+  --primary: var(--admin-accent, var(--theme-elevation-1000));
+  --primary-foreground: var(--admin-accent-contrast, var(--theme-elevation-0));
   --secondary: var(--theme-elevation-100);
   --secondary-foreground: var(--theme-text);
   --muted: var(--theme-elevation-50);

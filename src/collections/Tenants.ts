@@ -64,7 +64,7 @@ const cleanupBeforeDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
 export const Tenants: CollectionConfig = {
   slug: 'tenants',
   labels: { singular: 'Restaurant', plural: 'Restaurants' },
-  admin: { hidden: hiddenBelow('super-admin'), useAsTitle: 'name', defaultColumns: ['name', 'slug', 'status'] },
+  admin: { group: 'Plateforme', hidden: hiddenBelow('super-admin'), useAsTitle: 'name', defaultColumns: ['name', 'slug', 'status'] },
   access: {
     // Logged-in users are further limited to their own restaurants by the multi-tenant plugin.
     read: ({ req: { user } }) => (user ? true : { status: { equals: 'active' } }),

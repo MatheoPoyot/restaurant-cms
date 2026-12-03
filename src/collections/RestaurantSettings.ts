@@ -18,7 +18,7 @@ const staffOnly: FieldAccess = ({ req: { user } }) => Boolean(user)
 export const RestaurantSettings: CollectionConfig = {
   slug: 'restaurant-settings',
   labels: { singular: 'Réglages du restaurant', plural: 'Réglages du restaurant' },
-  admin: { hidden: hiddenBelow('owner'), useAsTitle: 'tagline' },
+  admin: { group: 'Restaurant', hidden: hiddenBelow('owner'), useAsTitle: 'tagline' },
   access: {
     read: tenantRead(activeTenant),
     create: tenantCreate('owner'),

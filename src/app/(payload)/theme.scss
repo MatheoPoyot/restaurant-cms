@@ -1,0 +1,110 @@
+// Back-office theme: warm cream → espresso neutrals, sage / amber / brick states, tomato accent.
+// Payload derives every admin color (--theme-elevation-*, --theme-bg, --theme-text) from these scales and
+// mirrors them for dark mode by itself, so light and dark both follow. Its own values live in
+// `@layer payload-default`: these unlayered ones win without !important.
+// Generated in OKLCH (even lightness steps); contrast checked in tests/unit/adminTheme.unit.spec.ts.
+
+:root {
+  --color-base-0: #fffcf9;
+  --color-base-50: #f3ede8;
+  --color-base-100: #e7dfd8;
+  --color-base-150: #dad0c8;
+  --color-base-200: #cdc2b9;
+  --color-base-250: #c1b4aa;
+  --color-base-300: #b4a79c;
+  --color-base-350: #a7998e;
+  --color-base-400: #9a8c81;
+  --color-base-450: #8d7f74;
+  --color-base-500: #807368;
+  --color-base-550: #73675c;
+  --color-base-600: #665b51;
+  --color-base-650: #594f47;
+  --color-base-700: #4c443d;
+  --color-base-750: #403933;
+  --color-base-800: #332e2a;
+  --color-base-850: #282421;
+  --color-base-900: #1d1a18;
+  --color-base-950: #13110e;
+  --color-base-1000: #0a0806;
+
+  --color-success-50: #def0e1;
+  --color-success-100: #c9e7ce;
+  --color-success-150: #b5debc;
+  --color-success-200: #a2d4ab;
+  --color-success-250: #8fca9b;
+  --color-success-300: #7dc08b;
+  --color-success-350: #6cb57d;
+  --color-success-400: #5daa6f;
+  --color-success-450: #4f9f63;
+  --color-success-500: #439358;
+  --color-success-550: #39874e;
+  --color-success-600: #317b46;
+  --color-success-650: #2c6f3e;
+  --color-success-700: #296238;
+  --color-success-750: #275633;
+  --color-success-800: #25492e;
+  --color-success-850: #243d29;
+  --color-success-900: #223125;
+  --color-success-950: #202521;
+
+  --color-warning-50: #f8e7d4;
+  --color-warning-100: #f4d9b9;
+  --color-warning-150: #efcb9e;
+  --color-warning-200: #eabc84;
+  --color-warning-250: #e3ae6b;
+  --color-warning-300: #dca052;
+  --color-warning-350: #d39339;
+  --color-warning-400: #c9861d;
+  --color-warning-450: #be7a00;
+  --color-warning-500: #b16f00;
+  --color-warning-550: #a46400;
+  --color-warning-600: #965a00;
+  --color-warning-650: #875100;
+  --color-warning-700: #784800;
+  --color-warning-750: #684000;
+  --color-warning-800: #57390a;
+  --color-warning-850: #473115;
+  --color-warning-900: #372a1a;
+  --color-warning-950: #27231e;
+
+  --color-error-50: #ffe2dd;
+  --color-error-100: #ffcfc8;
+  --color-error-150: #ffbcb3;
+  --color-error-200: #ffaa9f;
+  --color-error-250: #ff988d;
+  --color-error-300: #fb877b;
+  --color-error-350: #f4766b;
+  --color-error-400: #ea675c;
+  --color-error-450: #df594f;
+  --color-error-500: #d14d44;
+  --color-error-550: #c2423b;
+  --color-error-600: #b23a34;
+  --color-error-650: #a0342e;
+  --color-error-700: #8e302a;
+  --color-error-750: #7a2d28;
+  --color-error-800: #662b26;
+  --color-error-850: #522824;
+  --color-error-900: #3e2522;
+  --color-error-950: #292121;
+
+  // Tomato accent: primary buttons, focus rings, active navigation.
+  --admin-accent: #b3261e;
+  --admin-accent-hover: #9c2019;
+  --admin-accent-contrast: #ffffff;
+  --admin-accent-soft: color-mix(in oklab, var(--admin-accent) 12%, transparent);
+
+  // Karla (body) comes from src/lib/fonts.ts through <html> (layout.tsx); Fraunces for titles.
+  --font-serif: var(--font-admin-serif), Georgia, 'Times New Roman', serif;
+
+  --style-radius-s: 6px;
+  --style-radius-m: 10px;
+  --style-radius-l: 14px;
+  --shadow-soft: 0 1px 2px rgb(51 46 42 / 0.06), 0 6px 20px -10px rgb(51 46 42 / 0.18);
+}
+
+html[data-theme='dark'] {
+  --admin-accent: #ec7b6e;
+  --admin-accent-hover: #f08a7e;
+  --admin-accent-contrast: #13110e;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
