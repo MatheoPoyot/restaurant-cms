@@ -31,6 +31,8 @@
     "@payloadcms/richtext-lexical": "3.93.0",
     "@payloadcms/translations": "3.93.0",
     "@payloadcms/ui": "3.93.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
@@ -38,9 +40,12 @@
     "next": "16.4.6",
     "payload": "3.93.0",
     "qrcode": "1.5.4",
+    "radix-ui": "^1.8.1",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.5"
+    "recharts": "3.8.0",
+    "sharp": "0.35.5",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

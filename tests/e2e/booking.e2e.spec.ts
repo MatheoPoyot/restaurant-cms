@@ -139,10 +139,11 @@ test('the guest changes the time from the link in the email', async ({ page }) =
 
 test('staff only get the reservations in the admin, and can still manage their account', async ({ page }) => {
   await adminLogin(page, 'staff@pizzeria-nonna.test')
-  const main = page.locator('main, .dashboard').first()
-  await expect(main.getByText('Réservations', { exact: true }).first()).toBeVisible()
+  // The sidebar lists what each role may open (the dashboard itself is the same layout for everyone).
+  const nav = page.locator('aside.nav')
+  await expect(nav.getByRole('link', { name: 'Réservations', exact: true })).toBeAttached()
   for (const hidden of ['Plats', 'Cartes', 'Images', 'Utilisateurs', 'Restaurants', 'Réglages du restaurant'])
-    await expect(main.getByText(hidden, { exact: true })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: hidden, exact: true })).toHaveCount(0)
 
   await page.goto(`${base}/admin/collections/reservations?search=Camille`)
   await expect(page.getByText('Camille Martin').first()).toBeVisible()
@@ -155,10 +156,10 @@ test('staff only get the reservations in the admin, and can still manage their a
 
 test('owners see their restaurant tools but not the platform list', async ({ page }) => {
   await adminLogin(page, 'owner@pizzeria-nonna.test')
-  const main = page.locator('main, .dashboard').first()
+  const nav = page.locator('aside.nav')
   for (const shown of ['Réglages du restaurant', 'Utilisateurs', 'Plats', 'Réservations'])
-    await expect(main.getByText(shown, { exact: true }).first()).toBeVisible()
-  await expect(main.getByText('Restaurants', { exact: true })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: shown, exact: true })).toBeAttached()
+  await expect(nav.getByRole('link', { name: 'Restaurants', exact: true })).toHaveCount(0)
 })
 
 test('unknown restaurants and disabled languages are 404', async ({ page }) => {

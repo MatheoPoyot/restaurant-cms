@@ -36,7 +36,7 @@ test.describe('service screen on a phone', () => {
   test('staff mark a guest as arrived, then undo', async ({ page }) => {
     await adminLogin(page, 'staff@pizzeria-nonna.test')
     // On a phone the sidebar is closed: the dashboard shortcut is the way in.
-    await page.locator('a.service-shortcut').click()
+    await page.getByTestId('dashboard-service').click()
     await expect(page).toHaveURL(/\/admin\/service/)
     await page.goto(`${base}/admin/service?day=${day}&tab=bookings`)
     const row = page.locator('li.service__item', { hasText: guest })

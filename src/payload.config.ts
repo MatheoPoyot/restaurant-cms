@@ -63,9 +63,10 @@ export default buildConfig({
       views: {
         service: { Component: '/components/admin/ServiceView#ServiceView', path: '/service' },
         stats: { Component: '/components/admin/StatsView#StatsView', path: '/stats' },
+        // The /admin home: KPIs, charts, bookings to handle, menu and content (shadcn/ui).
+        dashboard: { Component: '/components/dashboard/DashboardView#DashboardView' },
       },
       afterNavLinks: ['/components/admin/AdminNavLinks#AdminNavLinks'],
-      beforeDashboard: ['/components/admin/ServiceShortcut#ServiceShortcut'],
     },
     importMap: { baseDir: path.resolve(dirname) },
   },

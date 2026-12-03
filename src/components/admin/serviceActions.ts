@@ -29,6 +29,7 @@ export async function setReservationStatus(form: FormData): Promise<void> {
     payload.logger.warn({ err, id, user: user.id }, 'Service status change refused')
   }
   revalidatePath('/admin/service')
+  revalidatePath('/admin')
 }
 
 /** "Sold out" switch of the service screen (see setDishAvailability for who may use it). */
@@ -42,4 +43,5 @@ export async function toggleDishAvailability(form: FormData): Promise<void> {
     payload.logger.warn({ err, id, user: user.id }, 'Dish availability change refused')
   }
   revalidatePath('/admin/service')
+  revalidatePath('/admin')
 }

@@ -1,20 +1,5 @@
 // Custom admin screens (src/components/admin). Payload theme variables keep light/dark admin themes.
 
-.service-shortcut {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  margin-bottom: calc(var(--base) * 1.5);
-  padding: 0 var(--base);
-  border-radius: var(--style-radius-m);
-  background: var(--theme-elevation-900);
-  color: var(--theme-elevation-0);
-  font-weight: 600;
-  font-size: 1.1rem;
-  text-decoration: none;
-}
-
 .service {
   padding-bottom: calc(var(--base) * 3);
 
