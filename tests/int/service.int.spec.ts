@@ -6,6 +6,8 @@ import type { Dish, Tenant, User } from '@/payload-types'
 import { coversByTime } from '@/reservations/create'
 import { setDishAvailability } from '@/service/availability'
 
+import { ensureFirstAccount } from './bootstrap'
+
 let payload: Payload
 const run = Math.random().toString(36).slice(2, 8)
 let A: Tenant
@@ -17,6 +19,7 @@ const as = (u: User) => ({ ...u, collection: 'users' as const })
 
 beforeAll(async () => {
   payload = await getPayload({ config })
+  await ensureFirstAccount(payload, 'service')
   A = await payload.create({ collection: 'tenants', data: { name: `SA ${run}`, slug: `sa-${run}`, status: 'active' } })
   B = await payload.create({ collection: 'tenants', data: { name: `SB ${run}`, slug: `sb-${run}`, status: 'active' } })
   staffA = await payload.create({

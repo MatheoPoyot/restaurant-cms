@@ -4,6 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Tenant, User } from '@/payload-types'
 
+import { ensureFirstAccount } from './bootstrap'
+
 // Every call below goes through the Local API with `overrideAccess: false` and a user,
 // which runs exactly the same access functions and hooks as a REST request from that user.
 let payload: Payload
@@ -24,6 +26,7 @@ async function makeUser(key: string, tenants: { tenant: number; role: 'owner' | 
 
 beforeAll(async () => {
   payload = await getPayload({ config })
+  await ensureFirstAccount(payload, 'access')
   A = await payload.create({ collection: 'tenants', data: { name: `A ${run}`, slug: `a-${run}`, status: 'active' } })
   B = await payload.create({ collection: 'tenants', data: { name: `B ${run}`, slug: `b-${run}`, status: 'active' } })
   suspended = await payload.create({ collection: 'tenants', data: { name: `S ${run}`, slug: `s-${run}`, status: 'suspended' } })
