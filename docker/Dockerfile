@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Built by GitHub Actions and pulled by the VPS: building Next.js needs far more than 1 GB of RAM.
 
-FROM node:24-alpine AS base
+FROM node:25-alpine AS base
 RUN apk add --no-cache libc6-compat && corepack enable
 WORKDIR /app
 
@@ -17,7 +17,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # The config needs these to load; the real values are only given at runtime.
 RUN PAYLOAD_SECRET=build-only DATABASE_URL=postgres://build:build@127.0.0.1:5432/build pnpm build
 
-FROM node:24-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
